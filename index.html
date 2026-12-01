@@ -1,0 +1,3499 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <meta name="theme-color" content="#0a5c36" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="धान निरीक्षण मुंगेली" />
+  <title>धान उपार्जन केंद्र निरीक्षण पोर्टल | जिला मुंगेली (समस्त 113 केंद्र • खरीफ 2026-27)</title>
+
+  <!-- PWA Manifest & App Icons -->
+  <link rel="manifest" href="manifest.json" id="pwaManifestLink" />
+  <link rel="icon" type="image/png" href="icon-192.png" id="pwaFaviconLink" />
+  <link rel="apple-touch-icon" href="icon-192.png" id="pwaAppleIconLink" />
+
+  <!-- Fonts & Libraries -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+  <style>
+    body {
+      font-family: 'Noto Sans Devanagari', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    }
+    /* Radio pill states for 7-point checklist */
+    .chk-opt input:checked + span.opt-yes {
+      background-color: #15803d;
+      color: #ffffff;
+      border-color: #15803d;
+    }
+    .chk-opt input:checked + span.opt-part {
+      background-color: #d97706;
+      color: #ffffff;
+      border-color: #d97706;
+    }
+    .chk-opt input:checked + span.opt-no {
+      background-color: #dc2626;
+      color: #ffffff;
+      border-color: #dc2626;
+    }
+    /* Print A4 Clean Layout */
+    @media print {
+      body * { visibility: hidden !important; }
+      #pdfPrintArea, #pdfPrintArea * { visibility: visible !important; }
+      #pdfPrintArea {
+        position: fixed !important;
+        left: 0 !important;
+        top: 0 !important;
+        width: 100% !important;
+        background: #ffffff !important;
+        border: none !important;
+        padding: 10px !important;
+        margin: 0 !important;
+        box-shadow: none !important;
+      }
+      #pdfPrintArea th {
+        background-color: #0a5c36 !important;
+        color: #ffffff !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-[#f1f5f2] text-slate-900 min-h-screen pb-12 overflow-x-hidden">
+
+  <!-- ==================== STICKY HEADER ==================== -->
+  <header class="sticky top-0 z-40 bg-gradient-to-r from-[#074226] to-[#0a5c36] text-white shadow-lg border-b border-emerald-800/60">
+    <div class="max-w-6xl mx-auto px-3 sm:px-5 py-3 flex items-center justify-between gap-2 flex-wrap">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-gradient-to-br from-[#f5b942] to-amber-500 text-[#074226] flex items-center justify-center text-xl font-extrabold shadow-md shrink-0">
+          🌾
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-sm sm:text-base font-extrabold leading-tight truncate">धान उपार्जन केंद्र निरीक्षण पोर्टल</h1>
+          <p class="text-[11px] sm:text-xs text-emerald-100/95 truncate">जिला मुंगेली (छत्तीसगढ़) • समस्त 113 केंद्र • खरीफ विपणन वर्ष 2026-27</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 flex-wrap">
+        <span id="syncStatusPill" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/15 border border-white/25 text-[11px] font-bold">
+          💾 लोकल मोड
+        </span>
+        <span id="pwaInstalledBadge" class="hidden inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-400/25 border border-emerald-200 text-emerald-50 text-[11px] font-extrabold">
+          ✅ मोबाइल ऐप मोड सक्रिय
+        </span>
+        <button id="pwaInstallTopBtn" type="button" onclick="openPwaModal()" class="px-3 py-1.5 rounded-xl bg-[#f5b942] hover:bg-amber-400 text-[#074226] text-xs font-extrabold shadow cursor-pointer transition-colors">
+          📲 ऐप इंस्टॉल (PWA)
+        </button>
+        <button id="topLogoutBtn" type="button" onclick="logout()" class="hidden px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold shadow cursor-pointer transition-colors">
+          🚪 लॉगआउट
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-3 sm:px-5 pt-4 sm:pt-6">
+
+    <!-- ==================== LOGIN SCREEN (2 TABS, NO 113-CENTER DROPDOWN) ==================== -->
+    <section id="loginView" class="max-w-xl mx-auto">
+      <div class="bg-white rounded-3xl shadow-xl border border-emerald-100 p-5 sm:p-7">
+        <div class="text-center mb-5">
+          <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-300 text-emerald-900 text-[11.5px] font-extrabold mb-2">
+            🔒 सभी 113 आधिकारिक उपार्जन केंद्र व ID स्थायी रूप से लॉक
+          </div>
+          <h2 class="text-lg sm:text-xl font-extrabold text-[#074226]">निरीक्षण एवं मॉनिटरिंग लॉगिन</h2>
+          <p class="text-xs text-slate-600 font-semibold mt-0.5">अनुभाग: मुंगेली (43) • लोरमी (38) • पथरिया (32)</p>
+        </div>
+
+        <!-- 2 Role Tabs -->
+        <div class="grid grid-cols-2 gap-1.5 bg-emerald-50 p-1.5 rounded-2xl border border-emerald-100 mb-5">
+          <button id="tabBtnInspector" type="button" onclick="switchLoginTab('inspector')" class="py-2.5 px-2 rounded-xl text-xs sm:text-sm font-extrabold transition-all bg-[#0a5c36] text-white shadow cursor-pointer">
+            👮 निरीक्षक / नोडल अधिकारी
+          </button>
+          <button id="tabBtnAdmin" type="button" onclick="switchLoginTab('admin')" class="py-2.5 px-2 rounded-xl text-xs sm:text-sm font-extrabold transition-all text-[#074226] hover:bg-emerald-100 cursor-pointer">
+            🏛️ जिला एडमिन
+          </button>
+        </div>
+
+        <!-- TAB 1: INSPECTOR LOGIN (SMART SEARCH ONLY — NO DROPDOWN) -->
+        <div id="inspectorLoginPane" class="space-y-4">
+          <div>
+            <label for="centerSmartSearch" class="block text-xs font-extrabold text-slate-800 mb-1.5">
+              🔍 उपार्जन केंद्र / समिति / 3, 6 या 8-अंकीय ID खोजें (बिना ड्रॉपडाउन)
+            </label>
+            <div class="relative search-box-wrap">
+              <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-base pointer-events-none">🔍</span>
+              <input
+                type="text"
+                id="centerSmartSearch"
+                autocomplete="off"
+                placeholder="उदा. 63001401, 400043, हथनीकला, भटगांव, lormi, akharar..."
+                onfocus="renderSmartSearch(this.value, true)"
+                oninput="renderSmartSearch(this.value, true)"
+                class="w-full pl-10 pr-10 py-3 rounded-2xl border-2 border-[#0a5c36] bg-emerald-50/30 text-sm font-semibold text-slate-900 focus:outline-none focus:ring-4 focus:ring-emerald-200 transition-all"
+              />
+              <button
+                type="button"
+                id="searchClearBtn"
+                onclick="clearSmartSearch()"
+                title="साफ़ करें"
+                class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full bg-slate-200 hover:bg-slate-300 text-slate-700 font-extrabold text-xs items-center justify-center cursor-pointer"
+              >✕</button>
+
+              <!-- Live Search Suggestion Panel -->
+              <div id="smartSearchResults" class="hidden absolute left-0 right-0 top-[calc(100%+6px)] bg-white border-2 border-[#0a5c36] rounded-2xl shadow-2xl max-h-72 overflow-y-auto z-50"></div>
+            </div>
+            <p class="text-[11px] text-slate-500 mt-1.5">
+              टिप: बॉक्स पर टैप करें या 3/6/8-अंकीय कोड, हिंदी नाम या English/Hinglish (जैसे <code>hathnikala</code>, <code>bhatgaon</code>, <code>pucheli</code>) लिखें।
+            </p>
+          </div>
+
+          <!-- Locked Confirmation Banner -->
+          <div id="selectedCenterBanner" class="hidden rounded-2xl bg-emerald-50 border-2 border-emerald-500 p-3 text-xs text-emerald-950 flex items-start gap-2.5">
+            <span class="text-lg leading-none">✅</span>
+            <div id="selectedCenterText" class="leading-relaxed"></div>
+          </div>
+
+          <div>
+            <label for="inspLoginId" class="block text-xs font-extrabold text-slate-800 mb-1.5">
+              🆔 उपार्जन केंद्र लॉगिन ID (8-अंकीय)
+            </label>
+            <input
+              type="text"
+              id="inspLoginId"
+              maxlength="8"
+              inputmode="numeric"
+              placeholder="सर्च से चुनें या 8-अंकीय केंद्र ID लिखें"
+              oninput="onManualIdInput(this.value)"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-bold text-[#074226] tracking-wider focus:outline-none focus:border-[#0a5c36] focus:ring-2 focus:ring-emerald-200"
+            />
+          </div>
+
+          <div>
+            <label for="inspPassword" class="block text-xs font-extrabold text-slate-800 mb-1.5">
+              🔑 पासवर्ड (डिफ़ॉल्ट: 123456)
+            </label>
+            <div class="relative">
+              <input
+                type="password"
+                id="inspPassword"
+                value="123456"
+                placeholder="पासवर्ड दर्ज करें"
+                onkeydown="if(event.key==='Enter') loginInspector()"
+                class="w-full pl-3.5 pr-11 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold focus:outline-none focus:border-[#0a5c36] focus:ring-2 focus:ring-emerald-200"
+              />
+              <button type="button" onclick="togglePass('inspPassword')" class="absolute right-3 top-1/2 -translate-y-1/2 text-base cursor-pointer" title="पासवर्ड देखें/छिपाएँ">👁️</button>
+            </div>
+          </div>
+
+          <button type="button" onclick="loginInspector()" class="w-full py-3.5 rounded-2xl bg-[#0a5c36] hover:bg-[#074226] active:scale-[0.99] text-white font-extrabold text-sm shadow-lg transition-all cursor-pointer">
+            🔓 निरीक्षक मॉड्यूल में लॉगिन करें
+          </button>
+        </div>
+
+        <!-- TAB 2: DISTRICT ADMIN LOGIN -->
+        <div id="adminLoginPane" class="hidden space-y-4">
+          <div>
+            <label for="adminIdInput" class="block text-xs font-extrabold text-slate-800 mb-1.5">🏛️ जिला एडमिन ID</label>
+            <input
+              type="text"
+              id="adminIdInput"
+              value="ADMIN"
+              placeholder="ADMIN"
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold uppercase focus:outline-none focus:border-[#0a5c36] focus:ring-2 focus:ring-emerald-200"
+            />
+          </div>
+
+          <div>
+            <label for="adminPassInput" class="block text-xs font-extrabold text-slate-800 mb-1.5">🔑 एडमिन पासवर्ड</label>
+            <div class="relative">
+              <input
+                type="password"
+                id="adminPassInput"
+                value="admin123"
+                placeholder="admin123"
+                onkeydown="if(event.key==='Enter') loginAdmin()"
+                class="w-full pl-3.5 pr-11 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold focus:outline-none focus:border-[#0a5c36] focus:ring-2 focus:ring-emerald-200"
+              />
+              <button type="button" onclick="togglePass('adminPassInput')" class="absolute right-3 top-1/2 -translate-y-1/2 text-base cursor-pointer" title="पासवर्ड देखें/छिपाएँ">👁️</button>
+            </div>
+          </div>
+
+          <button type="button" onclick="loginAdmin()" class="w-full py-3.5 rounded-2xl bg-[#d97706] hover:bg-amber-700 active:scale-[0.99] text-white font-extrabold text-sm shadow-lg transition-all cursor-pointer">
+            🏛️ जिला एडमिन डैशबोर्ड खोलें
+          </button>
+
+          <p class="text-xs text-slate-600 text-center bg-amber-50 border border-amber-200 rounded-xl py-2 px-3">
+            डिफ़ॉल्ट एडमिन लॉगिन: <strong>ADMIN</strong> / पासवर्ड: <strong>admin123</strong>
+          </p>
+        </div>
+
+        <!-- Quick PWA & Package Bar -->
+        <div class="mt-5 pt-4 border-t border-emerald-100 flex flex-col sm:flex-row gap-2">
+          <button type="button" onclick="openPwaModal()" class="flex-1 py-2.5 px-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-[#0a5c36] text-[#0a5c36] text-xs font-extrabold cursor-pointer transition-colors">
+            📲 मोबाइल में ऐप इंस्टॉल करें (PWA)
+          </button>
+          <button type="button" onclick="openPwaModal()" class="py-2.5 px-3 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-400 text-amber-950 text-xs font-extrabold cursor-pointer transition-colors">
+            📦 PWA पैकेज (.zip)
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== INSPECTOR MODULE ==================== -->
+    <section id="inspectorView" class="hidden space-y-4">
+      <!-- Center Banner -->
+      <div class="rounded-3xl bg-gradient-to-r from-[#074226] to-[#0e7445] text-white p-4 sm:p-5 shadow-lg flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <div class="text-[11px] font-bold uppercase tracking-wide text-amber-300">चयनित उपार्जन केंद्र (निरीक्षण मॉड्यूल)</div>
+          <h2 id="inspCenterTitle" class="text-lg sm:text-xl font-extrabold mt-0.5">—</h2>
+          <div id="inspCenterMeta" class="text-xs text-emerald-100 mt-0.5">—</div>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" onclick="syncAllSources(true)" class="px-3.5 py-2 rounded-xl bg-[#f5b942] hover:bg-amber-400 text-[#074226] text-xs font-extrabold shadow cursor-pointer">🔄 सिंक</button>
+          <button type="button" onclick="openChangePassModal()" class="px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 border border-white/30 text-white text-xs font-extrabold cursor-pointer">🔑 पासवर्ड बदलें</button>
+        </div>
+      </div>
+
+      <!-- Inspector Sub-tabs -->
+      <div class="flex flex-wrap gap-2">
+        <button id="inspSubNew" type="button" onclick="switchInspTab('new')" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold bg-[#0a5c36] text-white shadow cursor-pointer">
+          📝 नया निरीक्षण फॉर्म
+        </button>
+        <button id="inspSubHistory" type="button" onclick="switchInspTab('history')" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold bg-white text-slate-700 border border-slate-300 hover:bg-emerald-50 cursor-pointer">
+          📋 मेरी पिछली रिपोर्ट्स (<span id="myRepCount">0</span>)
+        </button>
+      </div>
+
+      <!-- New Inspection Form -->
+      <div id="inspNewFormPane" class="space-y-4">
+        <!-- Section 1: Officer Details -->
+        <div class="bg-white rounded-2xl shadow-sm border border-emerald-100 p-4 sm:p-5">
+          <h3 class="text-sm sm:text-base font-extrabold text-[#074226] pb-2 mb-3 border-b-2 border-emerald-50">
+            1. निरीक्षण अधिकारी एवं दिनांक विवरण
+          </h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">निरीक्षक / नोडल अधिकारी का नाम *</label>
+              <input type="text" id="fOfficerName" placeholder="पूरा नाम लिखें" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-[#0a5c36]" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">पदनाम</label>
+              <input type="text" id="fOfficerDesig" placeholder="उदा. सहकारिता निरीक्षक / नोडल अधिकारी" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-[#0a5c36]" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">मोबाइल नंबर (10 अंक)</label>
+              <input type="tel" id="fOfficerMobile" maxlength="10" inputmode="numeric" placeholder="10 अंकों का मोबाइल नंबर" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-[#0a5c36]" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">निरीक्षण दिनांक *</label>
+              <input type="date" id="fDate" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold focus:outline-none focus:border-[#0a5c36]" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 2: GPS & Route Tracking -->
+        <div class="bg-white rounded-2xl shadow-sm border border-emerald-100 p-4 sm:p-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-2 mb-3 border-b-2 border-emerald-50">
+            <h3 class="text-sm sm:text-base font-extrabold text-[#074226]">2. 1-क्लिक लाइव GPS लोकेशन एवं रूट ट्रैकिंग</h3>
+            <span id="gpsBadge" class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-amber-100 text-amber-900">GPS प्रतीक्षारत</span>
+          </div>
+          <div class="flex flex-wrap gap-2 mb-3">
+            <button type="button" onclick="captureGPS()" class="px-3.5 py-2 rounded-xl bg-[#0a5c36] hover:bg-[#074226] text-white text-xs font-extrabold shadow cursor-pointer">
+              📍 1-क्लिक लाइव GPS कैप्चर करें
+            </button>
+            <button type="button" id="routeTrackBtn" onclick="toggleRouteTracking()" class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold shadow cursor-pointer">
+              🛰️ लाइव रूट ट्रैकिंग शुरू करें
+            </button>
+            <button type="button" onclick="useTehsilFallbackGPS()" class="px-3.5 py-2 rounded-xl bg-white hover:bg-emerald-50 border border-[#0a5c36] text-[#0a5c36] text-xs font-extrabold cursor-pointer">
+              🗺️ तहसील फॉलबैक GPS लगाएँ
+            </button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">अक्षांश (Latitude)</label>
+              <input type="text" id="fLat" readonly placeholder="ऑटो कैप्चर" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-sm font-bold text-[#074226]" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">देशांतर (Longitude)</label>
+              <input type="text" id="fLng" readonly placeholder="ऑटो कैप्चर" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-sm font-bold text-[#074226]" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">रूट ट्रैकिंग स्थिति / दूरी</label>
+              <input type="text" id="fRouteInfo" readonly value="बंद (0 पॉइंट, 0.00 किमी)" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-sm font-bold text-blue-900" />
+            </div>
+          </div>
+          <div id="inspGpsLiveBar" class="hidden mt-2.5 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-emerald-50 border border-emerald-300 px-3 py-2 text-xs">
+            <span id="inspGpsSyncText" class="font-extrabold text-emerald-900">🛰️ लोकेशन कैप्चर हुई</span>
+            <a id="inspGpsMapLink" href="#" target="_blank" rel="noopener" class="px-2.5 py-1 rounded-lg bg-[#0a5c36] text-white font-extrabold hover:bg-[#074226] transition-colors">🗺️ Google Maps में देखें</a>
+          </div>
+          <div id="gpsMap" class="w-full h-56 rounded-2xl border border-slate-300 mt-3 z-10 overflow-hidden bg-slate-100"></div>
+        </div>
+
+        <!-- Section 3(A): Variety-wise Purchase -->
+        <div class="bg-white rounded-2xl shadow-sm border border-emerald-100 p-4 sm:p-5">
+          <h3 class="text-sm sm:text-base font-extrabold text-[#074226] pb-2 mb-3 border-b-2 border-emerald-50">
+            3(अ). किस्म-वार धान खरीदी विवरण (क्विंटल में)
+          </h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">मोटा धान (क्विं.)</label>
+              <input type="number" step="0.01" min="0" id="fMota" placeholder="0.00" oninput="recalcPaddy()" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold focus:outline-none focus:border-[#0a5c36]" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">पतला धान (क्विं.)</label>
+              <input type="number" step="0.01" min="0" id="fPatla" placeholder="0.00" oninput="recalcPaddy()" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold focus:outline-none focus:border-[#0a5c36]" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">सरना धान (क्विं.)</label>
+              <input type="number" step="0.01" min="0" id="fSarna" placeholder="0.00" oninput="recalcPaddy()" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold focus:outline-none focus:border-[#0a5c36]" />
+            </div>
+            <div class="rounded-2xl bg-gradient-to-br from-emerald-50 to-green-100/70 border-2 border-emerald-400 p-3 flex flex-col justify-center">
+              <span class="text-[11px] font-extrabold text-emerald-900">कुल योग धान खरीदी (ऑटो)</span>
+              <span id="calcTotalBuy" class="text-xl font-extrabold text-[#074226]">0.00 क्विं.</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 3(B): Lifting, Balance & Gunny -->
+        <div class="bg-white rounded-2xl shadow-sm border border-emerald-100 p-4 sm:p-5">
+          <h3 class="text-sm sm:text-base font-extrabold text-[#074226] pb-2 mb-3 border-b-2 border-emerald-50">
+            3(ब). मिलर एवं संग्रहण केंद्र परिवहन से धान उठाव, शेष स्कंध व बारदाना
+          </h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">मिलर परिवहन से उठाव (क्विं.)</label>
+              <input type="number" step="0.01" min="0" id="fMillerLift" placeholder="0.00" oninput="recalcPaddy()" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold focus:outline-none focus:border-[#0a5c36]" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">संग्रहण केंद्र परिवहन से उठाव (क्विं.)</label>
+              <input type="number" step="0.01" min="0" id="fSangrahanLift" placeholder="0.00" oninput="recalcPaddy()" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold focus:outline-none focus:border-[#0a5c36]" />
+            </div>
+            <div class="rounded-2xl bg-blue-50 border-2 border-blue-400 p-3 flex flex-col justify-center">
+              <span class="text-[11px] font-extrabold text-blue-900">परिवहन से कुल धान उठाव (ऑटो)</span>
+              <span id="calcTotalLift" class="text-xl font-extrabold text-blue-800">0.00 क्विं.</span>
+            </div>
+            <div class="rounded-2xl bg-amber-50 border-2 border-amber-400 p-3 flex flex-col justify-center">
+              <span class="text-[11px] font-extrabold text-amber-900">केंद्र में शेष धान स्कंध (ऑटो)</span>
+              <span id="calcBalance" class="text-xl font-extrabold text-amber-800">0.00 क्विं.</span>
+            </div>
+          </div>
+
+          <!-- Lifting Progress Bar -->
+          <div class="my-4">
+            <div class="flex justify-between text-xs font-extrabold text-slate-700 mb-1">
+              <span>धान उठाव प्रतिशत (Lifting Progress)</span>
+              <span id="calcLiftPctText" class="text-[#0a5c36]">0.0%</span>
+            </div>
+            <div class="w-full h-3 bg-slate-200 rounded-full overflow-hidden">
+              <div id="calcLiftBar" class="h-full bg-gradient-to-r from-emerald-500 to-[#0a5c36] rounded-full transition-all duration-300" style="width: 0%;"></div>
+            </div>
+          </div>
+
+          <!-- Gunny Bags -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">नया बारदाना उपलब्ध (गठान / नग)</label>
+              <input type="number" min="0" id="fGunnyNew" placeholder="0" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold focus:outline-none focus:border-[#0a5c36]" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">पुराना बारदाना उपलब्ध (नग)</label>
+              <input type="number" min="0" id="fGunnyOld" placeholder="0" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold focus:outline-none focus:border-[#0a5c36]" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">बारदाना उपलब्धता स्थिति</label>
+              <select id="fGunnyStatus" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-semibold focus:outline-none focus:border-[#0a5c36]">
+                <option value="पर्याप्त">पर्याप्त</option>
+                <option value="कम (तत्काल मांग)">कम (तत्काल मांग)</option>
+                <option value="अत्यंत कम / समाप्त">अत्यंत कम / समाप्त</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 3(C): Token Details -->
+        <div class="bg-white rounded-2xl shadow-sm border border-emerald-100 p-4 sm:p-5">
+          <h3 class="text-sm sm:text-base font-extrabold text-[#074226] pb-2 mb-3 border-b-2 border-emerald-50">
+            3(स). टोकन विवरण (जारी टोकन, खरीदी किसान व टोकन मात्रा)
+          </h3>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">कुल जारी टोकन (संख्या)</label>
+              <input type="number" min="0" id="fTokenIssued" placeholder="0" oninput="recalcTokens()" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold focus:outline-none focus:border-[#0a5c36]" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">टोकन में कितने किसानों से खरीदी (संख्या)</label>
+              <input type="number" min="0" id="fTokenFarmers" placeholder="0" oninput="recalcTokens()" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold focus:outline-none focus:border-[#0a5c36]" />
+            </div>
+            <div class="rounded-2xl bg-amber-50 border-2 border-amber-400 p-3 flex flex-col justify-center">
+              <span class="text-[11px] font-extrabold text-amber-900">शेष / लंबित टोकन (ऑटो)</span>
+              <span id="calcTokenPending" class="text-xl font-extrabold text-amber-800">0</span>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">टोकन की कुल मात्रा (क्विंटल में)</label>
+              <input type="number" step="0.01" min="0" id="fTokenQty" placeholder="0.00" oninput="recalcTokens()" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold focus:outline-none focus:border-[#0a5c36]" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">टोकन से खरीदी मात्रा (क्विंटल में)</label>
+              <input type="number" step="0.01" min="0" id="fTokenBoughtQty" placeholder="0.00" oninput="recalcTokens()" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold focus:outline-none focus:border-[#0a5c36]" />
+            </div>
+            <div class="rounded-2xl bg-blue-50 border-2 border-blue-400 p-3 flex flex-col justify-center">
+              <span class="text-[11px] font-extrabold text-blue-900">टोकन पूर्ति प्रतिशत (ऑटो)</span>
+              <span id="calcTokenPct" class="text-xl font-extrabold text-blue-800">0.0%</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 4: 7-Point Checklist -->
+        <div class="bg-white rounded-2xl shadow-sm border border-emerald-100 p-4 sm:p-5">
+          <h3 class="text-sm sm:text-base font-extrabold text-[#074226] pb-2 mb-3 border-b-2 border-emerald-50">
+            4. 7-बिंदु भौतिक सत्यापन चेकलिस्ट
+          </h3>
+          <div id="checklistContainer" class="space-y-2"></div>
+        </div>
+
+        <!-- Section 5: Photos & Remarks -->
+        <div class="bg-white rounded-2xl shadow-sm border border-emerald-100 p-4 sm:p-5 space-y-4">
+          <h3 class="text-sm sm:text-base font-extrabold text-[#074226] pb-2 border-b-2 border-emerald-50">
+            5. स्थल फोटो अपलोड (अधिकतम 3) एवं टिप्पणी
+          </h3>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1.5">केंद्र का फोटो चुनें या कैमरे से खींचें (स्वतः कंप्रेस होगा)</label>
+            <input type="file" id="fPhotosInput" accept="image/*" multiple onchange="handlePhotoUpload(event)" class="block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-extrabold file:bg-emerald-50 file:text-[#0a5c36] hover:file:bg-emerald-100 cursor-pointer" />
+            <div id="photoPreviewGrid" class="flex flex-wrap gap-3 mt-3"></div>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">विशेष टिप्पणी / कमी एवं सुधार हेतु निर्देश</label>
+            <textarea id="fRemarks" rows="3" placeholder="निरीक्षण के दौरान पाए गए महत्वपूर्ण बिंदु या सुधार हेतु निर्देश लिखें..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-[#0a5c36]"></textarea>
+          </div>
+          <div class="flex flex-col sm:flex-row gap-2.5 pt-1">
+            <button type="button" onclick="submitInspectionReport()" class="flex-1 py-3.5 px-5 rounded-2xl bg-[#0a5c36] hover:bg-[#074226] text-white font-extrabold text-sm shadow-lg cursor-pointer transition-colors">
+              ✅ निरीक्षण रिपोर्ट सुरक्षित व सबमिट करें
+            </button>
+            <button type="button" onclick="resetInspectionForm()" class="py-3.5 px-5 rounded-2xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-extrabold text-sm cursor-pointer transition-colors">
+              ↺ फॉर्म रीसेट
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Inspector History Pane -->
+      <div id="inspHistoryPane" class="hidden space-y-3">
+        <div class="bg-white rounded-2xl shadow-sm border border-emerald-100 p-4 flex flex-wrap items-center justify-between gap-2">
+          <h3 class="text-sm sm:text-base font-extrabold text-[#074226]">📋 इस उपार्जन केंद्र की सबमिट की गई रिपोर्ट्स</h3>
+          <button type="button" onclick="openExcelModal(getMyReports(), 'केंद्र_निरीक्षण_रिपोर्ट')" class="px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-[#0a5c36] text-[#0a5c36] text-xs font-extrabold cursor-pointer">
+            📊 मेरी रिपोर्ट्स Excel
+          </button>
+        </div>
+        <div id="inspReportsList" class="space-y-3"></div>
+      </div>
+    </section>
+
+    <!-- ==================== DISTRICT ADMIN DASHBOARD ==================== -->
+    <section id="adminView" class="hidden space-y-4">
+      <!-- Top Admin Banner -->
+      <div class="rounded-3xl bg-gradient-to-r from-[#074226] to-[#0a5c36] text-white p-4 sm:p-5 shadow-lg flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div>
+          <div class="text-[11px] font-bold uppercase tracking-wide text-amber-300">जिला नियंत्रण कक्ष • मुंगेली (छ.ग.)</div>
+          <h2 class="text-lg sm:text-xl font-extrabold mt-0.5">🏛️ जिला एडमिन मास्टर डैशबोर्ड (113 उपार्जन केंद्र)</h2>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" onclick="syncAllSources(true)" class="px-3.5 py-2 rounded-xl bg-[#d97706] hover:bg-amber-600 text-white text-xs font-extrabold shadow cursor-pointer">🔄 अभी सिंक करें</button>
+          <button type="button" onclick="openCloudModal()" class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold shadow cursor-pointer">☁️ 113 मोबाइल ऑटो-सिंक</button>
+          <button type="button" onclick="openPwaModal()" class="px-3.5 py-2 rounded-xl bg-[#f5b942] hover:bg-amber-400 text-[#074226] text-xs font-extrabold shadow cursor-pointer">📦 पूरा PWA पैकेज (.zip)</button>
+        </div>
+      </div>
+
+      <!-- 4 KPI Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class="bg-white rounded-2xl shadow-sm p-4 border-l-4 border-[#0a5c36]">
+          <div class="text-xs font-bold text-slate-500">कुल निरीक्षण / केंद्र</div>
+          <div id="kpiInspCount" class="text-2xl font-extrabold text-slate-900 mt-0.5">0</div>
+          <div id="kpiCentersCovered" class="text-[11.5px] font-semibold text-emerald-700 mt-0.5">0 / 113 केंद्र निरीक्षित</div>
+        </div>
+        <div class="bg-white rounded-2xl shadow-sm p-4 border-l-4 border-amber-500">
+          <div class="text-xs font-bold text-slate-500">कुल धान खरीदी (क्विं.)</div>
+          <div id="kpiTotalBuy" class="text-2xl font-extrabold text-slate-900 mt-0.5">0.00</div>
+          <div id="kpiVarietySplit" class="text-[11px] font-semibold text-slate-600 mt-0.5">मोटा: 0 | पतला: 0 | सरना: 0</div>
+        </div>
+        <div class="bg-white rounded-2xl shadow-sm p-4 border-l-4 border-blue-600">
+          <div class="text-xs font-bold text-slate-500">परिवहन उठाव / शेष (क्विं.)</div>
+          <div id="kpiTotalLift" class="text-2xl font-extrabold text-slate-900 mt-0.5">0.00</div>
+          <div id="kpiLiftSplit" class="text-[11.5px] font-semibold text-blue-700 mt-0.5">शेष: 0.00 (उठाव: 0.0%)</div>
+        </div>
+        <div class="bg-white rounded-2xl shadow-sm p-4 border-l-4 border-purple-600">
+          <div class="text-xs font-bold text-slate-500">टोकन खरीदी किसान / जारी</div>
+          <div id="kpiTokens" class="text-2xl font-extrabold text-slate-900 mt-0.5">0 / 0</div>
+          <div id="kpiTokenQty" class="text-[11.5px] font-semibold text-purple-700 mt-0.5">टोकन मात्रा: 0.00 क्विं.</div>
+        </div>
+      </div>
+
+      <!-- Admin Sub-Tabs -->
+      <div class="flex flex-wrap gap-2">
+        <button id="admTabReports" type="button" onclick="switchAdminTab('reports')" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold bg-[#0a5c36] text-white shadow cursor-pointer">
+          📋 समस्त निरीक्षण रिपोर्ट्स
+        </button>
+        <button id="admTabLiveGps" type="button" onclick="switchAdminTab('livegps')" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold bg-white text-slate-700 border border-slate-300 hover:bg-emerald-50 cursor-pointer">
+          🛰️ लाइव GPS ट्रैकर मैप (<span id="liveGpsCount">0</span>)
+        </button>
+        <button id="admTabCenters" type="button" onclick="switchAdminTab('centers')" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold bg-white text-slate-700 border border-slate-300 hover:bg-emerald-50 cursor-pointer">
+          🏛️ 113 केंद्र मास्टर व पासवर्ड प्रबंधन
+        </button>
+      </div>
+
+      <!-- Admin Reports Pane -->
+      <div id="admReportsPane" class="space-y-4">
+        <div class="bg-white rounded-2xl shadow-sm border border-emerald-100 p-4 space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">अनुभाग फ़िल्टर</label>
+              <select id="fltAnubhag" onchange="onAnubhagFilterChange()" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm font-semibold focus:outline-none focus:border-[#0a5c36]">
+                <option value="">सभी अनुभाग (113)</option>
+                <option value="मुंगेली">मुंगेली (43)</option>
+                <option value="लोरमी">लोरमी (38)</option>
+                <option value="पथरिया">पथरिया (32)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">तहसील फ़िल्टर</label>
+              <select id="fltTehsil" onchange="renderAdminDashboard()" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm font-semibold focus:outline-none focus:border-[#0a5c36]">
+                <option value="">सभी 6 तहसील</option>
+                <option value="मुंगेली">मुंगेली (32)</option>
+                <option value="जरहागाँव">जरहागाँव (11)</option>
+                <option value="लोरमी">लोरमी (24)</option>
+                <option value="लालपुर">लालपुर (14)</option>
+                <option value="पथरिया">पथरिया (20)</option>
+                <option value="सरगांव">सरगांव (12)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">दिनांक फ़िल्टर</label>
+              <input type="date" id="fltDate" onchange="renderAdminDashboard()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-semibold focus:outline-none focus:border-[#0a5c36]" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">स्मार्ट खोज (केंद्र / समिति / ID)</label>
+              <input type="text" id="fltSearch" placeholder="नाम या ID लिखें..." oninput="renderAdminDashboard()" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-[#0a5c36]" />
+            </div>
+          </div>
+
+          <div class="flex flex-wrap gap-2 pt-3 border-t border-emerald-50">
+            <button type="button" onclick="openExcelModal(getFilteredAdminReports(), 'मुंगेली_113_निरीक्षण_मास्टर_रिपोर्ट')" class="px-3.5 py-2 rounded-xl bg-[#0a5c36] hover:bg-[#074226] text-white text-xs font-extrabold shadow cursor-pointer">
+              📊 Excel डाउनलोड (3-शीट)
+            </button>
+            <button type="button" onclick="openPdfModal(getFilteredAdminReports(), 'मास्टर निरीक्षण सारांश रिपोर्ट')" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold shadow cursor-pointer">
+              📄 हिंदी PDF रिपोर्ट
+            </button>
+            <button type="button" onclick="shareAdminSummaryWhatsApp()" class="px-3.5 py-2 rounded-xl bg-green-600 hover:bg-green-700 text-white text-xs font-extrabold shadow cursor-pointer">
+              📲 WhatsApp सारांश शेयर
+            </button>
+            <button type="button" onclick="copyAdminSummaryWhatsApp()" class="px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-green-600 text-green-800 text-xs font-extrabold cursor-pointer">
+              📋 WhatsApp संदेश कॉपी
+            </button>
+            <button type="button" onclick="clearAdminFilters()" class="px-3.5 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-extrabold cursor-pointer">
+              ↺ फ़िल्टर साफ़ करें
+            </button>
+          </div>
+        </div>
+
+        <div id="adminReportsList" class="space-y-3"></div>
+      </div>
+
+      <!-- Admin Live GPS Tracker Map Pane -->
+      <div id="admLiveGpsPane" class="hidden space-y-4">
+        <div class="bg-white rounded-2xl shadow-sm border border-emerald-100 p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-emerald-50">
+            <div>
+              <h3 class="text-sm sm:text-base font-extrabold text-[#074226]">🛰️ निरीक्षक अधिकारी लाइव GPS लोकेशन एवं रूट ट्रैकर</h3>
+              <p class="text-[11px] text-slate-600 font-semibold">सभी 113 केंद्रों के निरीक्षकों की लाइव लोकेशन, रूट दूरी और Google Maps लिंक (ऑटो-सिंक हर 10 सेकंड)</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <select id="liveGpsAnubhag" onchange="renderAdminLiveGps()" class="px-3 py-1.5 rounded-xl border border-slate-300 bg-white text-xs font-bold focus:outline-none focus:border-[#0a5c36]">
+                <option value="">सभी अनुभाग (113)</option>
+                <option value="मुंगेली">मुंगेली (43)</option>
+                <option value="लोरमी">लोरमी (38)</option>
+                <option value="पथरिया">पथरिया (32)</option>
+              </select>
+              <button type="button" onclick="syncAllSources(true)" class="px-3 py-1.5 rounded-xl bg-[#0a5c36] hover:bg-[#074226] text-white text-xs font-extrabold shadow cursor-pointer">
+                🔄 लाइव लोकेशन रिफ्रेश
+              </button>
+            </div>
+          </div>
+
+          <div id="liveGpsCloudHint" class="hidden rounded-xl bg-amber-50 border border-amber-300 p-3 text-xs text-amber-950 font-semibold">
+            ⚠️ अभी ऐप <strong>लोकल मोड</strong> में है। दूसरे मोबाइल की लाइव GPS लोकेशन देखने के लिए ऊपर <strong>☁️ 113 मोबाइल ऑटो-सिंक</strong> बटन में अपना Firebase Realtime Database URL सेव करें।
+          </div>
+
+          <div id="adminLiveMap" class="w-full h-80 sm:h-96 rounded-2xl border border-slate-300 z-10 overflow-hidden bg-slate-100"></div>
+
+          <div class="flex flex-wrap items-center gap-3 text-[11px] font-bold text-slate-600">
+            <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded-full bg-emerald-600 inline-block"></span> लाइव ट्रैकिंग सक्रिय</span>
+            <span class="inline-flex items-center gap-1"><span class="w-3 h-3 rounded-full bg-blue-600 inline-block"></span> अंतिम GPS लोकेशन / रिपोर्ट पिन</span>
+            <span class="inline-flex items-center gap-1"><span class="w-4 h-1 bg-blue-600 inline-block rounded"></span> निरीक्षक द्वारा तय GPS रूट</span>
+          </div>
+        </div>
+
+        <div id="adminLiveOfficersList" class="space-y-2.5"></div>
+      </div>
+
+      <!-- Admin 113 Centers Master & Password Manager -->
+      <div id="admCentersPane" class="hidden">
+        <div class="bg-white rounded-2xl shadow-sm border border-emerald-100 p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-emerald-50">
+            <h3 class="text-sm sm:text-base font-extrabold text-[#074226]">🔒 स्थायी लॉक समस्त 113 उपार्जन केंद्र एवं पासवर्ड प्रबंधन</h3>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="openResetPassModal('ADMIN')" class="px-3 py-1.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 text-xs font-extrabold cursor-pointer">
+                🔑 एडमिन पासवर्ड बदलें
+              </button>
+              <button type="button" onclick="downloadCentersMasterExcel()" class="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-[#0a5c36] text-[#0a5c36] text-xs font-extrabold cursor-pointer">
+                📥 113 केंद्र सूची Excel
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <input type="text" id="centerMgrSearch" placeholder="🔍 केंद्र नाम, समिति, 6/8-अंकीय ID खोजें..." oninput="renderCentersManager()" class="px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-[#0a5c36]" />
+            <select id="centerMgrAnubhag" onchange="renderCentersManager()" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm font-semibold focus:outline-none focus:border-[#0a5c36]">
+              <option value="">सभी अनुभाग (113)</option>
+              <option value="मुंगेली">मुंगेली (43)</option>
+              <option value="लोरमी">लोरमी (38)</option>
+              <option value="पथरिया">पथरिया (32)</option>
+            </select>
+            <select id="centerMgrStatus" onchange="renderCentersManager()" class="px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm font-semibold focus:outline-none focus:border-[#0a5c36]">
+              <option value="">सभी स्थिति (113)</option>
+              <option value="done">✅ निरीक्षित केंद्र</option>
+              <option value="pending">⏳ लंबित केंद्र</option>
+            </select>
+          </div>
+
+          <div class="overflow-x-auto rounded-xl border border-slate-200">
+            <table class="w-full text-xs text-left border-collapse">
+              <thead>
+                <tr class="bg-[#0a5c36] text-white">
+                  <th class="p-2.5 whitespace-nowrap">क्र.</th>
+                  <th class="p-2.5 whitespace-nowrap">8-अंकीय केंद्र ID</th>
+                  <th class="p-2.5 whitespace-nowrap">उपार्जन केंद्र</th>
+                  <th class="p-2.5 whitespace-nowrap">समिति (6-अंकीय कोड)</th>
+                  <th class="p-2.5 whitespace-nowrap">अनुभाग / तहसील</th>
+                  <th class="p-2.5 whitespace-nowrap">स्थिति</th>
+                  <th class="p-2.5 whitespace-nowrap">पासवर्ड प्रबंधन</th>
+                </tr>
+              </thead>
+              <tbody id="centersMgrTbody" class="divide-y divide-slate-200"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== MODALS ==================== -->
+
+  <!-- Report Detail Modal -->
+  <div id="detailModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-2.5 sm:p-4" onclick="if(event.target===this) closeModal('detailModal')">
+    <div class="bg-white rounded-3xl shadow-2xl max-w-4xl w-full max-h-[92vh] flex flex-col overflow-hidden">
+      <div class="px-4 py-3.5 bg-gradient-to-r from-[#074226] to-[#0a5c36] text-white flex items-center justify-between">
+        <h3 class="text-sm sm:text-base font-extrabold">📋 निरीक्षण रिपोर्ट पूर्ण विवरण</h3>
+        <button type="button" onclick="closeModal('detailModal')" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-white font-extrabold cursor-pointer">✕</button>
+      </div>
+      <div id="detailModalBody" class="p-4 overflow-y-auto space-y-3 text-xs"></div>
+    </div>
+  </div>
+
+  <!-- Excel Export Modal -->
+  <div id="excelModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-2.5 sm:p-4" onclick="if(event.target===this) closeModal('excelModal')">
+    <div class="bg-white rounded-3xl shadow-2xl max-w-3xl w-full max-h-[92vh] flex flex-col overflow-hidden">
+      <div class="px-4 py-3.5 bg-gradient-to-r from-[#074226] to-[#0a5c36] text-white flex items-center justify-between">
+        <h3 class="text-sm sm:text-base font-extrabold">📊 Excel रिपोर्ट डाउनलोड केंद्र</h3>
+        <button type="button" onclick="closeModal('excelModal')" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-white font-extrabold cursor-pointer">✕</button>
+      </div>
+      <div class="p-4 overflow-y-auto space-y-3 text-xs">
+        <p id="excelModalSummary" class="text-slate-600 font-semibold"></p>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <button type="button" onclick="downloadXlsxReal()" class="py-2.5 px-3 rounded-xl bg-[#0a5c36] hover:bg-[#074226] text-white font-extrabold shadow cursor-pointer">⬇️ Excel (.xlsx) 3-शीट</button>
+          <button type="button" onclick="downloadXlsOffline()" class="py-2.5 px-3 rounded-xl bg-[#d97706] hover:bg-amber-700 text-white font-extrabold shadow cursor-pointer">📥 Excel (.xls) ऑफ़लाइन</button>
+          <button type="button" onclick="downloadCsvUtf8()" class="py-2.5 px-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold shadow cursor-pointer">📄 हिंदी CSV (.csv)</button>
+        </div>
+        <button type="button" onclick="copyExcelTsv()" class="w-full py-2.5 px-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-[#0a5c36] text-[#0a5c36] font-extrabold cursor-pointer">
+          📋 पूरी तालिका कॉपी करें (Excel / WPS में पेस्ट हेतु)
+        </button>
+        <div id="excelPreviewTable" class="overflow-x-auto max-h-64 rounded-xl border border-slate-200"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PDF Export Modal -->
+  <div id="pdfModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-2.5 sm:p-4" onclick="if(event.target===this) closeModal('pdfModal')">
+    <div class="bg-white rounded-3xl shadow-2xl max-w-4xl w-full max-h-[92vh] flex flex-col overflow-hidden">
+      <div class="px-4 py-3.5 bg-gradient-to-r from-[#074226] to-[#0a5c36] text-white flex items-center justify-between">
+        <h3 class="text-sm sm:text-base font-extrabold">📄 हिंदी PDF रिपोर्ट प्रीव्यू व डाउनलोड</h3>
+        <button type="button" onclick="closeModal('pdfModal')" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-white font-extrabold cursor-pointer">✕</button>
+      </div>
+      <div class="p-4 overflow-y-auto space-y-3">
+        <div class="flex flex-wrap gap-2">
+          <button type="button" onclick="downloadPdfFile()" class="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold shadow cursor-pointer">⬇️ PDF (.pdf) डाउनलोड करें</button>
+          <button type="button" onclick="window.print()" class="px-4 py-2.5 rounded-xl bg-[#0a5c36] hover:bg-[#074226] text-white text-xs font-extrabold shadow cursor-pointer">🖨️ प्रिंट / Save as PDF (सबसे साफ़ हिंदी)</button>
+        </div>
+        <div id="pdfPrintArea" class="bg-white text-slate-900 p-4 border border-slate-300 rounded-xl text-xs"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- WhatsApp Share / Copy Modal -->
+  <div id="whatsappModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3" onclick="if(event.target===this) closeModal('whatsappModal')">
+    <div class="bg-white rounded-3xl shadow-2xl max-w-lg w-full overflow-hidden">
+      <div class="px-4 py-3.5 bg-green-700 text-white flex items-center justify-between">
+        <h3 class="text-sm font-extrabold">📲 WhatsApp संदेश शेयर / कॉपी</h3>
+        <button type="button" onclick="closeModal('whatsappModal')" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-white font-extrabold cursor-pointer">✕</button>
+      </div>
+      <div class="p-4 space-y-3">
+        <textarea id="waTextPreview" rows="8" readonly class="w-full p-3 rounded-xl border border-slate-300 bg-slate-50 text-xs font-semibold leading-relaxed"></textarea>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" onclick="openWaDirectLink()" class="flex-1 py-2.5 px-3 rounded-xl bg-green-600 hover:bg-green-700 text-white text-xs font-extrabold shadow cursor-pointer">📲 WhatsApp में खोलें</button>
+          <button type="button" onclick="copyWaModalText()" class="flex-1 py-2.5 px-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-green-600 text-green-900 text-xs font-extrabold cursor-pointer">📋 संदेश कॉपी करें</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cloud Auto-Sync Modal -->
+  <div id="cloudModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3" onclick="if(event.target===this) closeModal('cloudModal')">
+    <div class="bg-white rounded-3xl shadow-2xl max-w-xl w-full max-h-[92vh] flex flex-col overflow-hidden">
+      <div class="px-4 py-3.5 bg-gradient-to-r from-[#074226] to-[#0a5c36] text-white flex items-center justify-between">
+        <h3 class="text-sm sm:text-base font-extrabold">☁️ 113 मोबाइल रियल-टाइम ऑटो-सिंक (Firebase)</h3>
+        <button type="button" onclick="closeModal('cloudModal')" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-white font-extrabold cursor-pointer">✕</button>
+      </div>
+      <div class="p-4 overflow-y-auto space-y-3 text-xs">
+        <p class="text-slate-600 leading-relaxed">
+          मुफ़्त <strong>Firebase Realtime Database</strong> का URL नीचे सेव करें ताकि सभी 113 मोबाइल से सबमिट की गई रिपोर्ट व पासवर्ड अपडेट सीधे जिला एडमिन डैशबोर्ड में ऑटो-सिंक हों।
+        </p>
+        <div>
+          <label class="block font-extrabold text-slate-800 mb-1">Firebase Realtime Database URL</label>
+          <input type="text" id="firebaseUrlInput" placeholder="https://your-project-default-rtdb.asia-southeast1.firebasedatabase.app" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs font-semibold focus:outline-none focus:border-[#0a5c36]" />
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" onclick="saveCloudUrl()" class="px-4 py-2 rounded-xl bg-[#0a5c36] hover:bg-[#074226] text-white font-extrabold shadow cursor-pointer">💾 सेव करें व कनेक्ट करें</button>
+          <button type="button" onclick="syncAllSources(true)" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold shadow cursor-pointer">🔄 अभी सिंक जांचें</button>
+          <button type="button" onclick="clearCloudUrl()" class="px-3.5 py-2 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-800 font-extrabold cursor-pointer">हटाएँ</button>
+        </div>
+        <div class="rounded-2xl bg-emerald-50 border border-emerald-200 p-3 space-y-2">
+          <p class="text-emerald-950 leading-relaxed">
+            💡 <strong>टिप:</strong> Firebase Rules (<code>".read": true, ".write": true</code>) Publish करके ऊपर URL सेव करें। फिर नीचे से <strong>पूरा PWA पैकेज (.zip)</strong> या <code>index.html</code> डाउनलोड करके Netlify / GitHub पर अपलोड कर दें—URL स्वतः जुड़ जाएगा।
+          </p>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="downloadPwaZipBlob()" class="px-3.5 py-2 rounded-xl bg-[#0a5c36] hover:bg-[#074226] text-white font-extrabold cursor-pointer">📦 URL सहित पूरा PWA (.zip)</button>
+            <button type="button" onclick="downloadBakedHtml()" class="px-3.5 py-2 rounded-xl bg-white hover:bg-emerald-100 border border-[#0a5c36] text-[#0a5c36] font-extrabold cursor-pointer">⬇️ URL सहित index.html</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Inspector Change Password Modal -->
+  <div id="passModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3" onclick="if(event.target===this) closeModal('passModal')">
+    <div class="bg-white rounded-3xl shadow-2xl max-w-md w-full overflow-hidden">
+      <div class="px-4 py-3.5 bg-[#0a5c36] text-white flex items-center justify-between">
+        <h3 class="text-sm font-extrabold">🔑 पासवर्ड बदलें</h3>
+        <button type="button" onclick="closeModal('passModal')" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-white font-extrabold cursor-pointer">✕</button>
+      </div>
+      <div class="p-4 space-y-3 text-xs">
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">वर्तमान पासवर्ड</label>
+          <input type="password" id="oldPassIn" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm" />
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">नया पासवर्ड (कम से कम 4 अक्षर/अंक)</label>
+          <input type="password" id="newPassIn" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm" />
+        </div>
+        <button type="button" onclick="saveInspectorNewPass()" class="w-full py-2.5 rounded-xl bg-[#0a5c36] hover:bg-[#074226] text-white text-sm font-extrabold cursor-pointer">✅ पासवर्ड अपडेट करें</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Admin Reset Center / Admin Password Modal (No browser prompt()) -->
+  <div id="adminResetPassModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3" onclick="if(event.target===this) closeModal('adminResetPassModal')">
+    <div class="bg-white rounded-3xl shadow-2xl max-w-md w-full overflow-hidden">
+      <div class="px-4 py-3.5 bg-[#074226] text-white flex items-center justify-between">
+        <h3 class="text-sm font-extrabold">🔑 पासवर्ड रिसेट / अपडेट</h3>
+        <button type="button" onclick="closeModal('adminResetPassModal')" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-white font-extrabold cursor-pointer">✕</button>
+      </div>
+      <div class="p-4 space-y-3 text-xs">
+        <div id="resetPassTargetLabel" class="font-extrabold text-[#074226] bg-emerald-50 border border-emerald-200 rounded-xl p-2.5"></div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">नया पासवर्ड दर्ज करें</label>
+          <input type="text" id="adminResetPassInput" placeholder="उदा. 123456" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-bold" />
+        </div>
+        <div class="flex justify-end gap-2">
+          <button type="button" onclick="closeModal('adminResetPassModal')" class="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold cursor-pointer">रद्द करें</button>
+          <button type="button" onclick="confirmAdminResetPass()" class="px-4 py-2 rounded-xl bg-[#0a5c36] hover:bg-[#074226] text-white font-extrabold cursor-pointer">✅ सेव व सिंक करें</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Delete Report Confirmation Modal (No browser confirm()) -->
+  <div id="deleteConfirmModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3" onclick="if(event.target===this) closeModal('deleteConfirmModal')">
+    <div class="bg-white rounded-3xl shadow-2xl max-w-sm w-full overflow-hidden">
+      <div class="px-4 py-3 bg-rose-600 text-white flex items-center justify-between">
+        <h3 class="text-sm font-extrabold">🗑️ रिपोर्ट हटाने की पुष्टि</h3>
+        <button type="button" onclick="closeModal('deleteConfirmModal')" class="w-7 h-7 rounded-full bg-white/15 hover:bg-white/25 text-white font-extrabold cursor-pointer">✕</button>
+      </div>
+      <div class="p-4 space-y-4 text-xs">
+        <p class="text-slate-700 font-semibold leading-relaxed">क्या आप इस निरीक्षण रिपोर्ट को स्थायी रूप से हटाना चाहते हैं?</p>
+        <div class="flex justify-end gap-2">
+          <button type="button" onclick="closeModal('deleteConfirmModal')" class="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold cursor-pointer">नहीं</button>
+          <button type="button" onclick="confirmDeleteReport()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-extrabold cursor-pointer">हाँ, हटाएँ</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PWA Install & 4-Option Mobile .zip Generator Modal -->
+  <div id="pwaModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-2.5 sm:p-4" onclick="if(event.target===this) closeModal('pwaModal')">
+    <div class="bg-white rounded-3xl shadow-2xl max-w-xl w-full max-h-[92vh] flex flex-col overflow-hidden">
+      <div class="px-4 py-3.5 bg-gradient-to-r from-[#074226] to-[#0a5c36] text-white flex items-center justify-between">
+        <h3 class="text-sm sm:text-base font-extrabold">📲 मोबाइल ऐप इंस्टॉल (PWA) व .zip पैकेज</h3>
+        <button type="button" onclick="closeModal('pwaModal')" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-white font-extrabold cursor-pointer">✕</button>
+      </div>
+      <div class="p-4 overflow-y-auto space-y-4 text-xs">
+        <!-- App Icon Preview & Status -->
+        <div class="flex items-center gap-3 p-3 rounded-2xl bg-emerald-50 border border-emerald-200">
+          <div id="pwaIconPreviewBox" class="w-16 h-16 rounded-2xl overflow-hidden shadow-md border-2 border-[#f5b942] shrink-0 bg-[#0a5c36] flex items-center justify-center text-2xl">🌾</div>
+          <div class="space-y-1 min-w-0">
+            <div class="text-sm font-extrabold text-[#074226]">धान निरीक्षण मुंगेली (समस्त 113 केंद्र)</div>
+            <div id="pwaEnvStatusText" class="text-[11.5px] font-bold text-emerald-900">स्थिति जांची जा रही है...</div>
+            <div id="pwaCloudBakeStatus" class="text-[11px] font-semibold text-slate-600">💾 लोकल मोड</div>
+          </div>
+        </div>
+
+        <!-- Native Browser Install Prompt Button -->
+        <div id="pwaNativeWrap" class="hidden">
+          <button type="button" onclick="triggerNativeInstall()" class="w-full py-3.5 px-4 rounded-2xl bg-[#0a5c36] hover:bg-[#074226] text-white font-extrabold text-sm shadow-lg cursor-pointer">
+            📲 अभी मोबाइल में इंस्टॉल करें
+          </button>
+        </div>
+
+        <!-- 4-Option Mobile .zip Generator -->
+        <div class="rounded-2xl border-2 border-amber-400 bg-amber-50/70 p-3.5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h4 class="text-xs sm:text-sm font-extrabold text-amber-950">📦 1-क्लिक पूरा PWA पैकेज (mungeli-dhan-pwa-setup.zip)</h4>
+            <span class="px-2 py-0.5 rounded-full bg-amber-200 text-amber-950 text-[10.5px] font-extrabold">6 तैयार फ़ाइलें • ऑफ़लाइन</span>
+          </div>
+          <p class="text-[11.5px] text-slate-700 leading-relaxed">
+            इसमें <code>index.html</code> (113 लॉक केंद्र + सेव किया Firebase URL), <code>manifest.json</code>, <code>sw.js</code>, <code>icon-192.png</code>, <code>icon-512.png</code> और <code>SETUP_GUIDE_HINDI.txt</code> एक साथ बनते हैं।
+          </p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <button type="button" onclick="downloadPwaZipBlob()" class="py-2.5 px-3 rounded-xl bg-[#0a5c36] hover:bg-[#074226] text-white font-extrabold shadow cursor-pointer">
+              ⬇️ सीधा ZIP डाउनलोड (Android / PC)
+            </button>
+            <button type="button" onclick="downloadPwaZipDataUri()" class="py-2.5 px-3 rounded-xl bg-[#d97706] hover:bg-amber-700 text-white font-extrabold shadow cursor-pointer">
+              📱 मोबाइल वैकल्पिक ZIP (Data-Link)
+            </button>
+            <button type="button" onclick="sharePwaZipNative()" class="py-2.5 px-3 rounded-xl bg-green-600 hover:bg-green-700 text-white font-extrabold shadow cursor-pointer">
+              📤 WhatsApp / Drive / Files में सेव करें
+            </button>
+            <button type="button" onclick="copyBakedHtmlCode()" class="py-2.5 px-3 rounded-xl bg-white hover:bg-slate-100 border border-slate-400 text-slate-800 font-extrabold cursor-pointer">
+              📋 पूरा index.html कोड कॉपी करें
+            </button>
+          </div>
+        </div>
+
+        <!-- Install Instructions -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div class="rounded-2xl bg-slate-50 border border-slate-200 p-3 space-y-1">
+            <div class="font-extrabold text-[#074226]">🤖 Android (Google Chrome):</div>
+            <ol class="list-decimal pl-4 space-y-0.5 text-[11.5px] text-slate-700">
+              <li>लाइव <code>https://</code> लिंक Chrome में खोलें।</li>
+              <li>ऊपर दाएँ <strong>3 डॉट (⋮)</strong> दबाएँ।</li>
+              <li><strong>"Install app"</strong> या <strong>"Add to Home screen"</strong> चुनें।</li>
+            </ol>
+          </div>
+          <div class="rounded-2xl bg-slate-50 border border-slate-200 p-3 space-y-1">
+            <div class="font-extrabold text-[#074226]">🍎 iPhone / iPad (Safari):</div>
+            <ol class="list-decimal pl-4 space-y-0.5 text-[11.5px] text-slate-700">
+              <li>लाइव <code>https://</code> लिंक Safari में खोलें।</li>
+              <li>नीचे <strong>Share (⬆️)</strong> दबाएँ।</li>
+              <li><strong>"Add to Home Screen"</strong> चुनें।</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toastBox" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-[999] bg-slate-900 text-white px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold shadow-2xl max-w-[92vw] text-center"></div>
+
+  <script>
+    /* ============================================================================
+       1. PERMANENTLY LOCKED 113 OFFICIAL CENTERS — MUNGELI DISTRICT (KHARIF 2026-27)
+       Frozen with Object.freeze() so no update or reset can ever alter or clear them.
+       ============================================================================ */
+    const RAW_LOCKED_113 = [
+      [1, "40000401", "400004", "अखरार", "अखरार", "लोरमी", "लोरमी", "akharar akhrar lormi lorami"],
+      [2, "40004104", "630024", "कुकुसदा", "कुकुसदा", "पथरिया", "पथरिया", "kukusda kukusada pathariya patharia"],
+      [3, "40004105", "630024", "कुकुसदा", "पुछेली", "पथरिया", "पथरिया", "pucheli puchheli kukusda kukusada pathariya patharia"],
+      [4, "40009401", "400094", "केतेली", "केतेली", "मुंगेली", "मुंगेली", "keteli mungeli"],
+      [5, "40009402", "400094", "केतेली", "देवरी", "मुंगेली", "मुंगेली", "devri devari dewri dewari keteli mungeli"],
+      [6, "63001701", "630017", "किरना", "किरना", "पथरिया", "सरगांव", "kirna kirana sargaon saragaon sargav pathariya patharia"],
+      [7, "40009501", "400095", "कोदवा", "कोदवा", "मुंगेली", "मुंगेली", "kodva kodwa kodava kodawa mungeli"],
+      [8, "63002301", "630023", "खुटेरा", "खुटेरा", "पथरिया", "पथरिया", "khutera pathariya patharia"],
+      [9, "63001201", "630012", "खुड़िया", "खुड़िया", "लोरमी", "लोरमी", "khudiya khudia khuriya lormi lorami"],
+      [10, "63001202", "630012", "खुड़िया", "छपरवा", "लोरमी", "लोरमी", "chhaparwa chhaparva chaparwa chaparva khudiya khuriya lormi"],
+      [11, "63001203", "630012", "खुड़िया", "जाकड़बांधा", "लोरमी", "लोरमी", "jakadbandha jakarbandha khudiya khuriya lormi"],
+      [12, "40000301", "400003", "खपरी कला", "खपरी कला", "लोरमी", "लोरमी", "khapri kala khapari kala lormi lorami"],
+      [13, "40000201", "400002", "खाम्ही", "खाम्ही", "लोरमी", "लोरमी", "khamhi lormi lorami"],
+      [14, "40000202", "400002", "खाम्ही", "साल्हेघोरी", "लोरमी", "लोरमी", "salheghori khamhi lormi lorami"],
+      [15, "40000501", "400005", "गुरवाइन डबरी", "गुरवाइन डबरी", "लोरमी", "लालपुर", "gurwain dabri gurvain dabri gurawain dabari lalpur lormi"],
+      [16, "40000502", "400005", "गुरवाइन डबरी", "झोंका", "लोरमी", "लालपुर", "jhonka jhoka gurwain dabri lalpur lormi"],
+      [17, "63000101", "630001", "गीधा", "गीधा", "मुंगेली", "मुंगेली", "gidha geedha mungeli"],
+      [18, "63000102", "630001", "गीधा", "धरमपुरा", "मुंगेली", "मुंगेली", "dharampura dharmpura gidha mungeli"],
+      [19, "40004203", "630025", "गोइंद्री", "गोइंद्री", "पथरिया", "पथरिया", "goindri goindree pathariya patharia"],
+      [20, "40004701", "400047", "घरदेयी", "धरदेयी", "पथरिया", "सरगांव", "dhardeyi dharadeyi ghardeyi gharadeyi sargaon pathariya"],
+      [21, "40010302", "400103", "चकरभाठा", "करूपान", "मुंगेली", "मुंगेली", "karupan karoopan chakarbhatha chakrbhatha chakarbhata mungeli"],
+      [22, "40010301", "400103", "चकरभाठा", "चकरभाठा", "मुंगेली", "मुंगेली", "chakarbhatha chakrbhatha chakarbhata mungeli"],
+      [23, "40004401", "400044", "चंद्रखुरी", "चंद्रखुरी", "पथरिया", "सरगांव", "chandrakhuri chandrkhuri sargaon pathariya"],
+      [24, "40000901", "400009", "चंदली", "चंदली", "लोरमी", "लालपुर", "chandli chandali lalpur lormi"],
+      [25, "40000902", "400009", "चंदली", "झाफल", "लोरमी", "लालपुर", "jhaphal jhafal chandli lalpur lormi"],
+      [26, "40008901", "400089", "छटन", "छटन", "मुंगेली", "मुंगेली", "chhatan chatan chhtan mungeli"],
+      [27, "40003802", "630026", "जूनवानी", "जूनवानी", "पथरिया", "पथरिया", "junwani junvani joonwani junavani pathariya patharia"],
+      [28, "40010802", "400108", "जरहागॉंव", "कोना", "मुंगेली", "जरहागाँव", "kona jarhagaon jarhagav jarahagaon mungeli"],
+      [29, "40010801", "400108", "जरहागॉंव", "जरहागॉंव", "मुंगेली", "जरहागाँव", "jarhagaon jarhagav jarahagaon jarhagonv mungeli"],
+      [30, "40004102", "400041", "जेवरा", "अमलीकापा", "पथरिया", "पथरिया", "amlikapa amalikapa jewra jevra jevara pathariya"],
+      [31, "40004103", "400041", "जेवरा", "अमोरा", "पथरिया", "पथरिया", "amora jewra jevra jevara pathariya"],
+      [32, "40004101", "400041", "जेवरा", "जेवरा", "पथरिया", "पथरिया", "jewra jevra jevara jewara pathariya patharia"],
+      [33, "40010201", "400102", "टेढ़ाधौरा", "टेढ़ाधौरा", "मुंगेली", "मुंगेली", "tedhadhaura tedhadhara tedhaadhaura mungeli"],
+      [34, "40010202", "400102", "टेढ़ाधौरा", "दुल्लापुर", "मुंगेली", "मुंगेली", "dullapur tedhadhaura mungeli"],
+      [35, "40010203", "400102", "टेढ़ाधौरा", "पौनी", "मुंगेली", "मुंगेली", "pauni pawni tedhadhaura mungeli"],
+      [36, "40010204", "400102", "टेढ़ाधौरा", "भालापुर", "मुंगेली", "मुंगेली", "bhalapur tedhadhaura mungeli"],
+      [37, "63001001", "630010", "डिण्डौरी", "डिण्डौरी", "लोरमी", "लोरमी", "dindauri dindori lormi lorami"],
+      [38, "63001002", "630010", "डिण्डौरी", "डोंगरीगढ़", "लोरमी", "लोरमी", "dongrigarh dongarigarh dongarigadh dindauri lormi"],
+      [39, "40001103", "400011", "डोगरिया", "कोदवामहंत", "लोरमी", "लोरमी", "kodwamahant kodvamahant kodawamahant dogariya dogaria dogriya lormi"],
+      [40, "40001102", "400011", "डोगरिया", "डोगरिया", "लोरमी", "लोरमी", "dogariya dogaria dogriya lormi"],
+      [41, "40010101", "400101", "तरवरपुर", "तरवरपुर", "मुंगेली", "मुंगेली", "tarwarpur tarvarpur tarawarapur mungeli"],
+      [42, "40010102", "400101", "तरवरपुर", "मदनपुर", "मुंगेली", "मुंगेली", "madanpur mdnpur tarwarpur mungeli"],
+      [43, "40010103", "400101", "तरवरपुर", "शीतलदह", "मुंगेली", "मुंगेली", "shitaldah sheetaldah tarwarpur mungeli"],
+      [44, "40001601", "400016", "तेलीयापुरान", "तेलीयापुर", "लोरमी", "लालपुर", "teliyapur teliapur teliyapuran lalpur lormi"],
+      [45, "63000401", "630004", "दशरंगपुर", "दशरंगपुर", "मुंगेली", "जरहागाँव", "dashrangpur dasharangpur jarhagaon mungeli"],
+      [46, "40000101", "400001", "दाउकापा", "दाउकापा", "लोरमी", "लोरमी", "daukapa daookapa lormi"],
+      [47, "63000201", "630002", "धनगांव", "धनगांव", "मुंगेली", "जरहागाँव", "dhangaon dhangav dhanagaon jarhagaon mungeli"],
+      [48, "63002101", "630021", "धूमा", "धूमा", "पथरिया", "सरगांव", "dhuma dhooma sargaon pathariya"],
+      [49, "63002102", "630021", "धूमा", "सावंतपुर", "पथरिया", "सरगांव", "sawantpur savantpur dhuma sargaon pathariya"],
+      [50, "40010401", "400104", "नवागांव", "नवागांव", "मुंगेली", "मुंगेली", "nawagaon navagaon nawagav mungeli"],
+      [51, "63000601", "630006", "नवागांव घुठेरा", "नवागांव घुठेरा", "मुंगेली", "मुंगेली", "nawagaon navagaon ghutera ghuthera mungeli"],
+      [52, "40009901", "400099", "निरजाम", "निरजाम", "मुंगेली", "मुंगेली", "nirjam nirajam mungeli"],
+      [53, "40009902", "400099", "निरजाम", "बांकी", "मुंगेली", "मुंगेली", "banki baki nirjam mungeli"],
+      [54, "40010002", "400100", "पंडरभाठा", "धपई", "मुंगेली", "मुंगेली", "dhapai dhapi pandarbhatha pandarabhatha mungeli"],
+      [55, "40010001", "400100", "पंडरभाठा", "पंडरभाठा", "मुंगेली", "मुंगेली", "pandarbhatha pandrbhatha pandarabhatha pandarbhata mungeli"],
+      [56, "63001601", "630016", "पडियाईन", "पडियाईन", "पथरिया", "सरगांव", "padiyain padiain sargaon pathariya"],
+      [57, "63001502", "630015", "पत्थरगढी", "छिन्दभोग", "पथरिया", "पथरिया", "chhindbhog chindbhog patthargadhi pathargadhi pathariya"],
+      [58, "63001501", "630015", "पत्थरगढी", "पत्थरगढी", "पथरिया", "पथरिया", "patthargadhi pathargadhi patthargadi pathariya"],
+      [59, "40003801", "400038", "पथरिया", "पथरिया", "पथरिया", "पथरिया", "pathariya patharia pthriya"],
+      [60, "40010602", "400106", "पदमपुर", "खम्हरिया", "मुंगेली", "जरहागाँव", "khamhariya khamharia padampur jarhagaon mungeli"],
+      [61, "40010601", "400106", "पदमपुर", "पदमपुर", "मुंगेली", "जरहागाँव", "padampur padamapur jarhagaon mungeli"],
+      [62, "40010603", "400106", "पदमपुर", "फरहदा", "मुंगेली", "जरहागाँव", "farhada pharahada padampur jarhagaon mungeli"],
+      [63, "40010604", "400106", "पदमपुर", "बीरगाँव(जरहागाँव)", "मुंगेली", "जरहागाँव", "birgaon birganv beergaon jarhagaon padampur mungeli"],
+      [64, "40004601", "400046", "पीपर लोड", "पीपरलोड", "पथरिया", "पथरिया", "piparlod peeparlod pipar lod pathariya"],
+      [65, "40009802", "400098", "फंदवानी", "झगरहट्टा", "मुंगेली", "मुंगेली", "jhagarhatta jhagrhatta fandwani phandwani mungeli"],
+      [66, "40009801", "400098", "फंदवानी", "फंदवानी", "मुंगेली", "मुंगेली", "fandwani phandwani phandavani mungeli"],
+      [67, "40009803", "400098", "फंदवानी", "मोतिमपुर", "मुंगेली", "मुंगेली", "motimpur motimapur fandwani phandwani mungeli"],
+      [68, "40001001", "400010", "फुलझर", "फुल्झर", "लोरमी", "लोरमी", "fuljhar phuljhar phulajhar lormi"],
+      [69, "40001003", "400010", "फुलझर", "फुलवारी", "लोरमी", "लोरमी", "fulwari phulwari phulvari fuljhar lormi"],
+      [70, "40004801", "400048", "बदरा", "बदरा", "पथरिया", "सरगांव", "badra badara sargaon pathariya"],
+      [71, "40009303", "400093", "बुंदेली", "घोरपुरा", "मुंगेली", "मुंगेली", "ghorpura ghorapura bundeli mungeli"],
+      [72, "40009302", "400093", "बुंदेली", "टेमरी", "मुंगेली", "मुंगेली", "temri temari bundeli mungeli"],
+      [73, "40009301", "400093", "बुंदेली", "बुंदेली", "मुंगेली", "मुंगेली", "bundeli mungeli"],
+      [74, "40010502", "400105", "बरेला", "ठकुरीकापा", "मुंगेली", "जरहागाँव", "thakurikapa barela jarhagaon mungeli"],
+      [75, "40010501", "400105", "बरेला", "बरेला", "मुंगेली", "जरहागाँव", "barela jarhagaon mungeli"],
+      [76, "63001101", "630011", "बिचारपुर", "बिचारपुर", "लोरमी", "लालपुर", "bicharpur vicharpur bicharapur lalpur lormi"],
+      [77, "40000802", "400008", "बोडतरा", "पथर्रा", "लोरमी", "लोरमी", "patharra pathara bodtara bodatara lormi"],
+      [78, "40000801", "400008", "बोडतरा", "बोडतरा", "लोरमी", "लोरमी", "bodtara bodatara lormi"],
+      [79, "40004301", "400043", "भठगॉंव", "भटगॉंव", "पथरिया", "पथरिया", "bhatgaon bhathgaon bhatgav bhatagaon pathariya patharia"],
+      [80, "40010701", "400107", "भठलीकला", "भठलीकला", "मुंगेली", "जरहागाँव", "bhathlikala bhatlikala bhathalikala jarhagaon mungeli"],
+      [81, "63000701", "630007", "भालूखोंदरा", "भालूखोंदरा", "लोरमी", "लालपुर", "bhalukhondra bhalukhondara lalpur lormi"],
+      [82, "40008801", "400088", "मुगेंली", "मुगेंली", "मुंगेली", "मुंगेली", "mungeli mugeli mugenli"],
+      [83, "40001303", "400013", "मनोहरपुर", "उजियारपुर", "लोरमी", "लालपुर", "ujiyarpur ujiarpur manoharpur lalpur lormi"],
+      [84, "40001302", "400013", "मनोहरपुर", "तेलीमोहतरा", "लोरमी", "लालपुर", "telimohtra telimohatara manoharpur lalpur lormi"],
+      [85, "40001301", "400013", "मनोहरपुर", "मनोहरपुर", "लोरमी", "लालपुर", "manoharpur manoharapur lalpur lormi"],
+      [86, "63000301", "630003", "मसनी", "मसनी", "लोरमी", "लालपुर", "masni masani lalpur lormi"],
+      [87, "63000901", "630009", "रैतराकला", "रैतराकला", "लोरमी", "लोरमी", "raitrakala raitarakala lormi"],
+      [88, "63001902", "630019", "रामबोड", "ककेड़ी", "पथरिया", "सरगांव", "kakedi kakeri rambod ramabod sargaon pathariya"],
+      [89, "63001901", "630019", "रामबोड", "रामबोड", "पथरिया", "सरगांव", "rambod ramabod sargaon pathariya"],
+      [90, "63000801", "630008", "लगरा", "लगरा", "लोरमी", "लोरमी", "lagra lagara lormi"],
+      [91, "40009201", "400092", "लालाकापा", "लालाकापा", "मुंगेली", "मुंगेली", "lalakapa mungeli"],
+      [92, "40001002", "630027", "लीलापुर", "लीलापुर", "लोरमी", "लोरमी", "lilapur leelapur lormi"],
+      [93, "40001502", "400015", "लोरमी", "झझपुरी", "लोरमी", "लोरमी", "jhajhpuri jhajhapuri lormi lorami"],
+      [94, "40001501", "400015", "लोरमी", "लोरमी", "लोरमी", "लोरमी", "lormi lorami"],
+      [95, "40004202", "400042", "लौदा", "केंवटाडीह", "पथरिया", "पथरिया", "kenwtadih kenvatadih kewtadih lauda pathariya"],
+      [96, "40004201", "400042", "लौदा", "लौदा", "पथरिया", "पथरिया", "lauda lawda pathariya"],
+      [97, "40001202", "400012", "वेंकटनवागांव", "नवाडीह", "लोरमी", "लोरमी", "nawadih navadih venkatnawagaon wenkatnawagaon lormi"],
+      [98, "40001201", "400012", "वेंकटनवागांव", "वेंकटनवागांव", "लोरमी", "लोरमी", "venkatnawagaon venkatnavagaon wenkatnawagaon lormi"],
+      [99, "63002001", "630020", "सकेत", "सकेत", "पथरिया", "सरगांव", "saket sargaon pathariya"],
+      [100, "63000501", "630005", "सेमरकोना", "सेमरकोना", "मुंगेली", "मुंगेली", "semarkona semrkona mungeli"],
+      [101, "40004501", "400045", "सरगॉंव", "सरगॉंव", "पथरिया", "सरगांव", "sargaon sargav saragaon saragonv pathariya"],
+      [102, "40001403", "400014", "सुरेठा", "औराबांधा", "लोरमी", "लालपुर", "aurabandha orabandha suretha lalpur lormi"],
+      [103, "40001402", "400014", "सुरेठा", "पैजनिया", "लोरमी", "लालपुर", "paijaniya paijania paijniya suretha lalpur lormi"],
+      [104, "40001401", "400014", "सुरेठा", "सुरेठा", "लोरमी", "लालपुर", "suretha lalpur lormi"],
+      [105, "63002201", "630022", "सांवा", "सांवा", "पथरिया", "सरगांव", "sanwa sanva sawa sargaon pathariya"],
+      [106, "40009702", "400097", "सिगांरपुर", "विचारपुर ( शुक्लाभाठा )", "मुंगेली", "मुंगेली", "vicharpur bicharpur shuklabhatha singarpur siganrpur mungeli"],
+      [107, "40009701", "400097", "सिगांरपुर", "सिगांपुर", "मुंगेली", "मुंगेली", "singarpur siganpur shringarpur siganrpur mungeli"],
+      [108, "40001701", "400017", "सिंघनपुरी", "सिंघनपुरी", "लोरमी", "लोरमी", "singhanpuri singhanapuri lormi"],
+      [109, "63001301", "630013", "सिलतरा", "सिलतरा", "पथरिया", "पथरिया", "siltara silatara pathariya patharia"],
+      [110, "40004002", "400040", "सिलदहा", "गंगद्वारी", "पथरिया", "पथरिया", "gangdwari gangdvari sildaha siladaha pathariya"],
+      [111, "40004001", "400040", "सिलदहा", "सिलदहा", "पथरिया", "पथरिया", "sildaha siladaha pathariya patharia"],
+      [112, "63001401", "630014", "हथनीकला", "हथनीकला", "पथरिया", "पथरिया", "hathnikala hatnikala hathni hathanikala pathariya patharia"],
+      [113, "63001801", "630018", "हिंछापुर", "हिंछापुर", "पथरिया", "पथरिया", "hinchhapur hinchapur pathariya patharia"]
+    ];
+
+    const PERMANENT_113_CENTERS = Object.freeze(
+      RAW_LOCKED_113.map((r) =>
+        Object.freeze({
+          sr: r[0],
+          id: r[1],
+          socId: r[2],
+          samiti: r[3],
+          samitiFull: r[3] + " (" + r[2] + ")",
+          kendra: r[4],
+          anubhag: r[5],
+          tehsil: r[6],
+          en: r[7]
+        })
+      )
+    );
+
+    const CENTER_BY_ID = Object.freeze(
+      PERMANENT_113_CENTERS.reduce((acc, c) => {
+        acc[c.id] = c;
+        return acc;
+      }, {})
+    );
+
+    /* Baked Cloud URL (automatically replaced when exporting with URL) */
+    const DEFAULT_CLOUD_URL = "";
+
+    const TEHSIL_COORDS = Object.freeze({
+      "मुंगेली": [22.0672, 81.6881],
+      "जरहागाँव": [22.0785, 81.8250],
+      "लोरमी": [22.2835, 81.7330],
+      "लालपुर": [22.1850, 81.7920],
+      "पथरिया": [21.8980, 81.9150],
+      "सरगांव": [21.8910, 82.0110]
+    });
+
+    const CHECKLIST_ITEMS = Object.freeze([
+      "1. इलेक्ट्रॉनिक तौल कांटा एवं बाट-माप सत्यापन प्रमाण-पत्र",
+      "2. डिजिटल नमी मापक यंत्र (Moisture Meter) कार्यशील",
+      "3. पर्याप्त डनेज / चबूतरा एवं ब्लैक LDPE कैप कवर व्यवस्था",
+      "4. किसानों हेतु पेयजल, छाया एवं बैठक व्यवस्था",
+      "5. सीसीटीवी कैमरा एवं ऑनलाइन टोकन/खरीदी प्रविष्टि सुचारू",
+      "6. बारदाना स्टैकिंग एवं भौतिक स्टॉक पंजी से मिलान",
+      "7. धान गुणवत्ता (FAQ) जांच व स्टील परखी उपलब्धता"
+    ]);
+
+    /* Storage Keys */
+    const LS_REPORTS = "mungeli_113_reports_v26";
+    const LS_PASSWORDS = "mungeli_113_passwords_v26";
+    const LS_CLOUD = "mungeli_113_cloud_url_v26";
+    const LS_SESSION = "mungeli_113_session_v26";
+    const LS_LIVE_LOCS = "mungeli_113_live_locs_v26";
+
+    /* Safe localStorage wrappers (prevents crashes in restricted sandboxes) */
+    const memFallback = {};
+    function safeGetLS(key, fallback) {
+      try {
+        const val = window.localStorage.getItem(key);
+        return val !== null ? val : fallback;
+      } catch (e) {
+        return key in memFallback ? memFallback[key] : fallback;
+      }
+    }
+    function safeSetLS(key, val) {
+      memFallback[key] = val;
+      try { window.localStorage.setItem(key, val); } catch (e) {}
+    }
+    function safeRemoveLS(key) {
+      delete memFallback[key];
+      try { window.localStorage.removeItem(key); } catch (e) {}
+    }
+
+    /* Application State */
+    const state = {
+      user: null, // { role: 'admin' } or { role: 'inspector', centerId: '...' }
+      reports: [],
+      passwords: {},
+      cloudUrl: "",
+      photos: [],
+      leafletMap: null,
+      leafletMarker: null,
+      routePolyline: null,
+      routeWatchId: null,
+      routePoints: [],
+      liveLocations: {},
+      lastLivePushTs: 0,
+      adminLiveMap: null,
+      adminLiveLayer: null,
+      detailLeafletMap: null,
+      exportRows: [],
+      exportTitle: "रिपोर्ट",
+      pendingDeleteRepId: null,
+      resetTargetId: null,
+      waCurrentText: "",
+      deferredPwaPrompt: null,
+      isStandalone: false,
+      syncTimer: null,
+      broadcastCh: null,
+      canvasFb: { active: false, db: null, appId: null, mod: null }
+    };
+
+    /* ============================================================================
+       2. UTILITIES, CLIPBOARD & NORMALIZED SMART SEARCH (NO 113-CENTER DROPDOWN)
+       ============================================================================ */
+    function showToast(msg, isError = false, ms = 3000) {
+      const t = document.getElementById("toastBox");
+      if (!t) return;
+      t.textContent = msg;
+      t.className = `fixed bottom-5 left-1/2 -translate-x-1/2 z-[999] px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold shadow-2xl max-w-[92vw] text-center ${
+        isError ? "bg-rose-700 text-white" : "bg-slate-900 text-white"
+      }`;
+      clearTimeout(t._timer);
+      t._timer = setTimeout(() => { t.classList.add("hidden"); }, ms);
+    }
+
+    function copyToClipboard(text) {
+      try {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.top = "-9999px";
+        ta.style.left = "-9999px";
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        const ok = document.execCommand("copy");
+        document.body.removeChild(ta);
+        if (ok) return true;
+      } catch (e) {}
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text);
+          return true;
+        }
+      } catch (e) {}
+      return false;
+    }
+
+    function normalizeText(str) {
+      return String(str || "")
+        .toLowerCase()
+        .replace(/[\u200d\u200c\xa0]/g, "")
+        .replace(/गॉंव|गाँव|गांव|गॉव/g, "गांव")
+        .replace(/ॉ/g, "ा")
+        .replace(/ँ/g, "ं")
+        .replace(/ड़|ड़/g, "ड")
+        .replace(/ढ़|ढ़/g, "ढ")
+        .replace(/भठ/g, "भट")
+        .replace(/मुगेंली/g, "मुंगेली")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function escapeHtml(s) {
+      return String(s ?? "").replace(/[&<>"']/g, (m) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;"
+      }[m]));
+    }
+
+    function numVal(id) {
+      const v = parseFloat(document.getElementById(id)?.value);
+      return isNaN(v) || v < 0 ? 0 : v;
+    }
+
+    function fmt2(n) {
+      return (Number(n) || 0).toFixed(2);
+    }
+
+    function getTodayISO() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    }
+
+    function searchLockedCenters(query) {
+      const q = normalizeText(query);
+      if (!q) return PERMANENT_113_CENTERS;
+      const digits = q.replace(/\D/g, "");
+      const scored = [];
+      for (const c of PERMANENT_113_CENTERS) {
+        let score = 0;
+        const nk = normalizeText(c.kendra);
+        const ns = normalizeText(c.samiti);
+        const nt = normalizeText(c.tehsil);
+        const na = normalizeText(c.anubhag);
+        const nen = normalizeText(c.en);
+
+        if (digits && c.id === digits) score = 100;
+        else if (digits && c.id.startsWith(digits)) score = 96;
+        else if (digits && c.socId === digits) score = 93;
+        else if (digits && c.socId.startsWith(digits)) score = 89;
+        else if (digits && (c.id.includes(digits) || c.socId.includes(digits))) score = 82;
+        else if (nk === q || ns === q) score = 97;
+        else if (nk.startsWith(q) || ns.startsWith(q)) score = 91;
+        else if (nk.includes(q) || ns.includes(q)) score = 84;
+        else if (nen.includes(q)) score = 78;
+        else if (nt.includes(q) || na.includes(q)) score = 62;
+        else if (String(c.sr) === q) score = 72;
+
+        if (score > 0) scored.push({ c, score });
+      }
+      scored.sort((a, b) => b.score - a.score || a.c.sr - b.c.sr);
+      return scored.map((x) => x.c);
+    }
+
+    function renderSmartSearch(val, openList) {
+      const box = document.getElementById("smartSearchResults");
+      const clr = document.getElementById("searchClearBtn");
+      if (val) {
+        clr.classList.remove("hidden");
+        clr.classList.add("flex");
+      } else {
+        clr.classList.add("hidden");
+        clr.classList.remove("flex");
+      }
+
+      if (!openList) {
+        box.classList.add("hidden");
+        return;
+      }
+
+      const matches = searchLockedCenters(val);
+      if (!matches.length) {
+        box.innerHTML = `<div class="p-3.5 text-center text-rose-700 text-xs font-bold">कोई उपार्जन केंद्र नहीं मिला — कृपया नाम या 3/6/8-अंकीय ID जाँचें।</div>`;
+        box.classList.remove("hidden");
+        return;
+      }
+
+      const limit = val ? 50 : 113;
+      let html = `<div class="sticky top-0 px-3 py-1.5 bg-emerald-50 border-b border-emerald-200 text-[11px] font-extrabold text-emerald-900">
+        मिलते हुए केंद्र: ${matches.length} / 113 (चुनने के लिए टैप करें)
+      </div>`;
+      for (const c of matches.slice(0, limit)) {
+        html += `
+          <div onmousedown="selectCenterFromSearch('${c.id}')" onclick="selectCenterFromSearch('${c.id}')"
+               class="px-3 py-2.5 border-b border-slate-100 last:border-b-0 hover:bg-emerald-50 cursor-pointer flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="text-xs sm:text-sm font-extrabold text-[#074226] truncate">${c.sr}. ${escapeHtml(c.kendra)}</div>
+              <div class="text-[11px] text-slate-600 truncate">समिति: ${escapeHtml(c.samitiFull)} • ${escapeHtml(c.anubhag)} / ${escapeHtml(c.tehsil)}</div>
+            </div>
+            <span class="px-2.5 py-1 rounded-lg bg-[#0a5c36] text-white text-[11.5px] font-extrabold tracking-wide shrink-0">${c.id}</span>
+          </div>`;
+      }
+      box.innerHTML = html;
+      box.classList.remove("hidden");
+    }
+
+    function selectCenterFromSearch(centerId) {
+      const c = CENTER_BY_ID[centerId];
+      if (!c) return;
+      document.getElementById("centerSmartSearch").value = `${c.kendra} — ${c.samiti} (${c.id})`;
+      const clr = document.getElementById("searchClearBtn");
+      clr.classList.remove("hidden");
+      clr.classList.add("flex");
+      document.getElementById("smartSearchResults").classList.add("hidden");
+      document.getElementById("inspLoginId").value = c.id;
+      showSelectedCenterBanner(c);
+    }
+
+    function showSelectedCenterBanner(c) {
+      const banner = document.getElementById("selectedCenterBanner");
+      const txt = document.getElementById("selectedCenterText");
+      if (!c) {
+        banner.classList.add("hidden");
+        return;
+      }
+      txt.innerHTML = `<strong>🔒 लॉक केंद्र चयनित: ${escapeHtml(c.kendra)}</strong> (ID: <strong>${c.id}</strong>)<br>समिति: ${escapeHtml(c.samitiFull)} • अनुभाग: ${escapeHtml(c.anubhag)} • तहसील: ${escapeHtml(c.tehsil)}`;
+      banner.classList.remove("hidden");
+    }
+
+    function clearSmartSearch() {
+      document.getElementById("centerSmartSearch").value = "";
+      const clr = document.getElementById("searchClearBtn");
+      clr.classList.add("hidden");
+      clr.classList.remove("flex");
+      document.getElementById("smartSearchResults").classList.add("hidden");
+      document.getElementById("inspLoginId").value = "";
+      showSelectedCenterBanner(null);
+      document.getElementById("centerSmartSearch").focus();
+    }
+
+    function onManualIdInput(val) {
+      const clean = String(val || "").replace(/\D/g, "").slice(0, 8);
+      document.getElementById("inspLoginId").value = clean;
+      if (CENTER_BY_ID[clean]) {
+        const c = CENTER_BY_ID[clean];
+        document.getElementById("centerSmartSearch").value = `${c.kendra} — ${c.samiti} (${c.id})`;
+        const clr = document.getElementById("searchClearBtn");
+        clr.classList.remove("hidden");
+        clr.classList.add("flex");
+        showSelectedCenterBanner(c);
+      } else {
+        showSelectedCenterBanner(null);
+      }
+    }
+
+    document.addEventListener("click", (e) => {
+      if (!e.target.closest(".search-box-wrap")) {
+        const box = document.getElementById("smartSearchResults");
+        if (box) box.classList.add("hidden");
+      }
+    });
+
+    /* ============================================================================
+       3. AUTHENTICATION, LOCAL STORAGE & CROSS-TAB / REALTIME SYNC
+       ============================================================================ */
+    function loadLocalData() {
+      try {
+        const parsed = JSON.parse(safeGetLS(LS_REPORTS, "[]"));
+        state.reports = Array.isArray(parsed) ? parsed : [];
+      } catch (e) {
+        state.reports = [];
+      }
+      try {
+        const pw = JSON.parse(safeGetLS(LS_PASSWORDS, "{}"));
+        state.passwords = pw && typeof pw === "object" ? pw : {};
+      } catch (e) {
+        state.passwords = {};
+      }
+      try {
+        const lv = JSON.parse(safeGetLS(LS_LIVE_LOCS, "{}"));
+        state.liveLocations = lv && typeof lv === "object" ? lv : {};
+      } catch (e) {
+        state.liveLocations = {};
+      }
+      state.cloudUrl = (safeGetLS(LS_CLOUD, "") || DEFAULT_CLOUD_URL || "").trim().replace(/\/+$/, "");
+      updateSyncPill();
+    }
+
+    function saveLocalData(broadcast = true) {
+      safeSetLS(LS_REPORTS, JSON.stringify(state.reports));
+      safeSetLS(LS_PASSWORDS, JSON.stringify(state.passwords));
+      safeSetLS(LS_LIVE_LOCS, JSON.stringify(state.liveLocations));
+      if (broadcast && state.broadcastCh) {
+        try { state.broadcastCh.postMessage({ type: "sync_update", ts: Date.now() }); } catch (e) {}
+      }
+    }
+
+    function initCrossTabSync() {
+      try {
+        if ("BroadcastChannel" in window) {
+          state.broadcastCh = new BroadcastChannel("mungeli_113_sync_v26");
+          state.broadcastCh.onmessage = () => {
+            loadLocalData();
+            refreshActiveViews();
+          };
+        }
+      } catch (e) {}
+
+      window.addEventListener("storage", (ev) => {
+        if (ev.key === LS_REPORTS || ev.key === LS_PASSWORDS || ev.key === LS_CLOUD || ev.key === LS_LIVE_LOCS) {
+          loadLocalData();
+          refreshActiveViews();
+        }
+      });
+    }
+
+    /* Optional Canvas-provided Firebase Firestore Persistence (strictly guarded; never fails offline/Netlify) */
+    async function initOptionalCanvasFirebase() {
+      try {
+        if (typeof __firebase_config === "undefined" || !__firebase_config) return;
+        const cfg = typeof __firebase_config === "string" ? JSON.parse(__firebase_config) : __firebase_config;
+        if (!cfg || !cfg.apiKey) return;
+        const appId = typeof __app_id !== "undefined" ? String(__app_id) : "mungeli-113-portal";
+
+        const [fbApp, fbAuth, fbStore] = await Promise.all([
+          import("https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js"),
+          import("https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js"),
+          import("https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js")
+        ]);
+
+        const app = fbApp.initializeApp(cfg);
+        const auth = fbAuth.getAuth(app);
+        const db = fbStore.getFirestore(app);
+
+        // Rule 3: Auth before queries
+        if (typeof __initial_auth_token !== "undefined" && __initial_auth_token) {
+          await fbAuth.signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await fbAuth.signInAnonymously(auth);
+        }
+        if (!auth.currentUser) return;
+
+        state.canvasFb = { active: true, db, appId, mod: fbStore };
+        updateSyncPill();
+
+        // Rule 1 & 2: Strict public data paths, simple collection queries with error callbacks
+        const repCol = fbStore.collection(db, "artifacts", appId, "public", "data", "mungeli_reports");
+        fbStore.onSnapshot(
+          repCol,
+          (snap) => {
+            const merged = new Map();
+            for (const r of state.reports) merged.set(r.repId, r);
+            snap.forEach((docSnap) => {
+              const d = docSnap.data();
+              if (d && d.repId) merged.set(d.repId, d);
+            });
+            state.reports = Array.from(merged.values()).sort((a, b) =>
+              (b.createdAt || "").localeCompare(a.createdAt || "")
+            );
+            saveLocalData(false);
+            refreshActiveViews();
+          },
+          () => {}
+        );
+
+        const liveCol = fbStore.collection(db, "artifacts", appId, "public", "data", "mungeli_live_locations");
+        fbStore.onSnapshot(
+          liveCol,
+          (snap) => {
+            snap.forEach((docSnap) => {
+              const d = docSnap.data();
+              if (d && d.centerId) {
+                const prev = state.liveLocations[d.centerId];
+                if (!prev || (d.updatedAt || "") >= (prev.updatedAt || "")) {
+                  state.liveLocations[d.centerId] = d;
+                }
+              }
+            });
+            saveLocalData(false);
+            refreshActiveViews();
+          },
+          () => {}
+        );
+
+        const pwDoc = fbStore.doc(db, "artifacts", appId, "public", "data", "mungeli_config", "passwords");
+        fbStore.onSnapshot(
+          pwDoc,
+          (docSnap) => {
+            if (docSnap.exists()) {
+              const d = docSnap.data();
+              if (d && typeof d === "object") {
+                state.passwords = Object.assign({}, state.passwords, d);
+                saveLocalData(false);
+                refreshActiveViews();
+              }
+            }
+          },
+          () => {}
+        );
+      } catch (e) {
+        // Safely ignored outside Firebase canvas environment
+      }
+    }
+
+    function refreshActiveViews() {
+      if (state.user?.role === "admin") {
+        renderAdminDashboard();
+        renderCentersManager();
+        renderAdminLiveGps();
+      } else if (state.user?.role === "inspector") {
+        renderInspectorHistory();
+      }
+    }
+
+    function switchLoginTab(tab) {
+      const isInsp = tab === "inspector";
+      const btnInsp = document.getElementById("tabBtnInspector");
+      const btnAdm = document.getElementById("tabBtnAdmin");
+      btnInsp.className = isInsp
+        ? "py-2.5 px-2 rounded-xl text-xs sm:text-sm font-extrabold transition-all bg-[#0a5c36] text-white shadow cursor-pointer"
+        : "py-2.5 px-2 rounded-xl text-xs sm:text-sm font-extrabold transition-all text-[#074226] hover:bg-emerald-100 cursor-pointer";
+      btnAdm.className = !isInsp
+        ? "py-2.5 px-2 rounded-xl text-xs sm:text-sm font-extrabold transition-all bg-[#d97706] text-white shadow cursor-pointer"
+        : "py-2.5 px-2 rounded-xl text-xs sm:text-sm font-extrabold transition-all text-[#074226] hover:bg-emerald-100 cursor-pointer";
+
+      document.getElementById("inspectorLoginPane").classList.toggle("hidden", !isInsp);
+      document.getElementById("adminLoginPane").classList.toggle("hidden", isInsp);
+    }
+
+    function togglePass(id) {
+      const el = document.getElementById(id);
+      if (el) el.type = el.type === "password" ? "text" : "password";
+    }
+
+    function getCenterPassword(centerId) {
+      return state.passwords[centerId] || "123456";
+    }
+
+    function loginInspector() {
+      const cid = (document.getElementById("inspLoginId").value || "").trim();
+      const pass = (document.getElementById("inspPassword").value || "").trim();
+      const center = CENTER_BY_ID[cid];
+      if (!center) {
+        showToast("❌ कृपया सर्च बॉक्स से सही उपार्जन केंद्र चुनें या 8-अंकीय केंद्र ID दर्ज करें।", true);
+        return;
+      }
+      if (pass !== getCenterPassword(cid)) {
+        showToast("❌ पासवर्ड गलत है! (डिफ़ॉल्ट पासवर्ड: 123456)", true);
+        return;
+      }
+      state.user = { role: "inspector", centerId: cid };
+      safeSetLS(LS_SESSION, JSON.stringify(state.user));
+      openAppForUser();
+      showToast(`✅ स्वागत है! ${center.kendra} (${center.id})`);
+    }
+
+    function loginAdmin() {
+      const id = (document.getElementById("adminIdInput").value || "").trim().toUpperCase();
+      const pass = (document.getElementById("adminPassInput").value || "").trim();
+      const expected = state.passwords["ADMIN"] || "admin123";
+      if (id !== "ADMIN" || pass !== expected) {
+        showToast("❌ एडमिन ID (ADMIN) या पासवर्ड (admin123) गलत है!", true);
+        return;
+      }
+      state.user = { role: "admin" };
+      safeSetLS(LS_SESSION, JSON.stringify(state.user));
+      openAppForUser();
+      showToast("✅ जिला एडमिन डैशबोर्ड खुला");
+    }
+
+    function logout() {
+      stopRouteTracking();
+      state.user = null;
+      safeRemoveLS(LS_SESSION);
+      document.getElementById("loginView").classList.remove("hidden");
+      document.getElementById("inspectorView").classList.add("hidden");
+      document.getElementById("adminView").classList.add("hidden");
+      document.getElementById("topLogoutBtn").classList.add("hidden");
+      showToast("लॉगआउट सफल");
+    }
+
+    function openAppForUser() {
+      document.getElementById("loginView").classList.add("hidden");
+      document.getElementById("topLogoutBtn").classList.remove("hidden");
+      if (state.user.role === "inspector") {
+        document.getElementById("inspectorView").classList.remove("hidden");
+        document.getElementById("adminView").classList.add("hidden");
+        initInspectorView();
+      } else {
+        document.getElementById("adminView").classList.remove("hidden");
+        document.getElementById("inspectorView").classList.add("hidden");
+        initAdminView();
+      }
+      if (state.cloudUrl) syncAllSources(false);
+    }
+
+    /* ============================================================================
+       4. INSPECTOR MODULE (FORM, GPS, MAP, CHECKLIST, PHOTOS, HISTORY)
+       ============================================================================ */
+    function buildChecklistUI() {
+      const wrap = document.getElementById("checklistContainer");
+      wrap.innerHTML = CHECKLIST_ITEMS.map((label, idx) => `
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+          <div class="text-xs sm:text-[13px] font-semibold text-slate-800">${escapeHtml(label)}</div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <label class="chk-opt cursor-pointer">
+              <input type="radio" name="chk_${idx}" value="हाँ" checked class="hidden" />
+              <span class="opt-yes inline-block px-3 py-1 rounded-lg border border-slate-300 bg-white text-slate-700 text-xs font-extrabold transition-colors">हाँ</span>
+            </label>
+            <label class="chk-opt cursor-pointer">
+              <input type="radio" name="chk_${idx}" value="आंशिक" class="hidden" />
+              <span class="opt-part inline-block px-3 py-1 rounded-lg border border-slate-300 bg-white text-slate-700 text-xs font-extrabold transition-colors">आंशिक</span>
+            </label>
+            <label class="chk-opt cursor-pointer">
+              <input type="radio" name="chk_${idx}" value="नहीं" class="hidden" />
+              <span class="opt-no inline-block px-3 py-1 rounded-lg border border-slate-300 bg-white text-slate-700 text-xs font-extrabold transition-colors">नहीं</span>
+            </label>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function initInspectorView() {
+      const c = CENTER_BY_ID[state.user.centerId];
+      document.getElementById("inspCenterTitle").textContent = `${c.kendra} (${c.id})`;
+      document.getElementById("inspCenterMeta").textContent = `समिति: ${c.samitiFull} • अनुभाग: ${c.anubhag} • तहसील: ${c.tehsil}`;
+      document.getElementById("fDate").value = getTodayISO();
+      buildChecklistUI();
+      recalcPaddy();
+      recalcTokens();
+      renderInspectorHistory();
+      setTimeout(() => initMapForCenter(c), 250);
+    }
+
+    function switchInspTab(tab) {
+      const isNew = tab === "new";
+      const bNew = document.getElementById("inspSubNew");
+      const bHist = document.getElementById("inspSubHistory");
+      bNew.className = isNew
+        ? "px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold bg-[#0a5c36] text-white shadow cursor-pointer"
+        : "px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold bg-white text-slate-700 border border-slate-300 hover:bg-emerald-50 cursor-pointer";
+      bHist.className = !isNew
+        ? "px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold bg-[#0a5c36] text-white shadow cursor-pointer"
+        : "px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold bg-white text-slate-700 border border-slate-300 hover:bg-emerald-50 cursor-pointer";
+
+      document.getElementById("inspNewFormPane").classList.toggle("hidden", !isNew);
+      document.getElementById("inspHistoryPane").classList.toggle("hidden", isNew);
+      if (!isNew) renderInspectorHistory();
+      else if (state.leafletMap) setTimeout(() => state.leafletMap.invalidateSize(), 200);
+    }
+
+    function recalcPaddy() {
+      const mota = numVal("fMota");
+      const patla = numVal("fPatla");
+      const sarna = numVal("fSarna");
+      const totalBuy = mota + patla + sarna;
+
+      const miller = numVal("fMillerLift");
+      const sangrahan = numVal("fSangrahanLift");
+      const totalLift = miller + sangrahan;
+      const balance = Math.max(0, totalBuy - totalLift);
+      const pct = totalBuy > 0 ? Math.min(100, (totalLift / totalBuy) * 100) : 0;
+
+      document.getElementById("calcTotalBuy").textContent = `${fmt2(totalBuy)} क्विं.`;
+      document.getElementById("calcTotalLift").textContent = `${fmt2(totalLift)} क्विं.`;
+      document.getElementById("calcBalance").textContent = `${fmt2(balance)} क्विं.`;
+      document.getElementById("calcLiftPctText").textContent = `${pct.toFixed(1)}%`;
+      document.getElementById("calcLiftBar").style.width = `${pct.toFixed(1)}%`;
+    }
+
+    function recalcTokens() {
+      const issued = Math.round(numVal("fTokenIssued"));
+      const farmers = Math.round(numVal("fTokenFarmers"));
+      const pending = Math.max(0, issued - farmers);
+      const tQty = numVal("fTokenQty");
+      const bQty = numVal("fTokenBoughtQty");
+      const pct = issued > 0
+        ? Math.min(100, (farmers / issued) * 100)
+        : (tQty > 0 ? Math.min(100, (bQty / tQty) * 100) : 0);
+
+      document.getElementById("calcTokenPending").textContent = String(pending);
+      document.getElementById("calcTokenPct").textContent = `${pct.toFixed(1)}%`;
+    }
+
+    /* GPS & Leaflet Map */
+    function addMapTileLayers(mapInst) {
+      const streetLayer = L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png", {
+        subdomains: "abcd",
+        maxZoom: 19,
+        attribution: "© OpenStreetMap • © CARTO"
+      });
+      const satLayer = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {
+        maxZoom: 19,
+        attribution: "© Esri World Imagery"
+      });
+      streetLayer.addTo(mapInst);
+      L.control.layers(
+        { "🗺️ रोड मैप": streetLayer, "🛰️ सैटेलाइट मैप": satLayer },
+        null,
+        { position: "topright" }
+      ).addTo(mapInst);
+    }
+
+    function initMapForCenter(c) {
+      const mapEl = document.getElementById("gpsMap");
+      if (typeof L === "undefined") {
+        mapEl.innerHTML = `<div class="p-6 text-center text-xs font-bold text-slate-500">ऑफ़लाइन मोड — GPS निर्देशांक ऊपर बॉक्स में कैप्चर होंगे।</div>`;
+        return;
+      }
+      const coords = TEHSIL_COORDS[c.tehsil] || [22.0672, 81.6881];
+      if (!state.leafletMap) {
+        state.leafletMap = L.map("gpsMap").setView(coords, 12);
+        addMapTileLayers(state.leafletMap);
+        state.leafletMarker = L.marker(coords).addTo(state.leafletMap).bindPopup(c.kendra);
+        state.routePolyline = L.polyline([], { color: "#1d4ed8", weight: 4 }).addTo(state.leafletMap);
+      } else {
+        state.leafletMap.setView(coords, 12);
+        state.leafletMarker.setLatLng(coords).setPopupContent(c.kendra);
+        state.leafletMap.invalidateSize();
+      }
+    }
+
+    function computeRouteDistanceKm(pts) {
+      let km = 0;
+      for (let i = 1; i < (pts || []).length; i++) {
+        km += haversineKm(pts[i - 1], pts[i]);
+      }
+      return km;
+    }
+
+    function setMapPin(lat, lng, label) {
+      const fLat = Number(lat).toFixed(6);
+      const fLng = Number(lng).toFixed(6);
+      document.getElementById("fLat").value = fLat;
+      document.getElementById("fLng").value = fLng;
+      const badge = document.getElementById("gpsBadge");
+      badge.textContent = `✅ ${label}`;
+      badge.className = "px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-emerald-100 text-emerald-900";
+
+      const liveBar = document.getElementById("inspGpsLiveBar");
+      const liveTxt = document.getElementById("inspGpsSyncText");
+      const mapLink = document.getElementById("inspGpsMapLink");
+      if (liveBar && liveTxt && mapLink) {
+        liveBar.classList.remove("hidden");
+        liveTxt.textContent = state.routeWatchId !== null
+          ? (state.cloudUrl || state.canvasFb.active
+              ? `🛰️ लाइव लोकेशन एडमिन डैशबोर्ड पर सिंक हो रही है (${fLat}, ${fLng})`
+              : `🛰️ लाइव ट्रैकिंग सक्रिय (${fLat}, ${fLng}) — क्लाउड सिंक हेतु एडमिन में Firebase URL जोड़ें`)
+          : `📍 लोकेशन दर्ज: ${fLat}, ${fLng}`;
+        mapLink.href = `https://maps.google.com/?q=${fLat},${fLng}`;
+      }
+
+      if (state.leafletMap && state.leafletMarker) {
+        state.leafletMap.setView([lat, lng], 15);
+        state.leafletMarker.setLatLng([lat, lng]).bindPopup(label).openPopup();
+      }
+    }
+
+    function broadcastInspectorLiveLocation(lat, lng, accuracy = 0, forcePush = false) {
+      if (!state.user || state.user.role !== "inspector") return;
+      const now = Date.now();
+      if (!forcePush && now - state.lastLivePushTs < 8000) return;
+      state.lastLivePushTs = now;
+
+      const c = CENTER_BY_ID[state.user.centerId];
+      if (!c) return;
+      const km = computeRouteDistanceKm(state.routePoints);
+      const payload = {
+        centerId: c.id,
+        socId: c.socId,
+        samiti: c.samiti,
+        kendra: c.kendra,
+        anubhag: c.anubhag,
+        tehsil: c.tehsil,
+        officerName: (document.getElementById("fOfficerName")?.value || "").trim() || "निरीक्षक अधिकारी",
+        officerDesig: (document.getElementById("fOfficerDesig")?.value || "").trim(),
+        officerMobile: (document.getElementById("fOfficerMobile")?.value || "").trim(),
+        lat: Number(lat).toFixed(6),
+        lng: Number(lng).toFixed(6),
+        accuracy: Math.round(accuracy || 0),
+        tracking: state.routeWatchId !== null,
+        routePoints: state.routePoints.slice(-150),
+        distanceKm: Number(km.toFixed(2)),
+        updatedAt: new Date().toISOString()
+      };
+      state.liveLocations[c.id] = payload;
+      saveLocalData(true);
+      pushLiveLocationToCloud(payload);
+    }
+
+    function captureGPS() {
+      if (!navigator.geolocation) {
+        useTehsilFallbackGPS();
+        return;
+      }
+      showToast("📍 लाइव GPS लोकेशन प्राप्त की जा रही है...");
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          const lat = pos.coords.latitude;
+          const lng = pos.coords.longitude;
+          setMapPin(lat, lng, `लाइव GPS (±${Math.round(pos.coords.accuracy)}m)`);
+          broadcastInspectorLiveLocation(lat, lng, pos.coords.accuracy, true);
+          showToast("✅ लाइव GPS लोकेशन कैप्चर व सिंक हुई");
+        },
+        () => {
+          useTehsilFallbackGPS();
+          showToast("⚠️ लाइव GPS उपलब्ध नहीं — तहसील फॉलबैक लोकेशन सेट की गई");
+        },
+        { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+      );
+    }
+
+    function useTehsilFallbackGPS() {
+      const c = CENTER_BY_ID[state.user.centerId];
+      const base = TEHSIL_COORDS[c.tehsil] || [22.0672, 81.6881];
+      setMapPin(base[0], base[1], `तहसील फॉलबैक (${c.tehsil})`);
+      broadcastInspectorLiveLocation(base[0], base[1], 0, true);
+    }
+
+    function haversineKm(a, b) {
+      const R = 6371;
+      const dLat = ((b[0] - a[0]) * Math.PI) / 180;
+      const dLng = ((b[1] - a[1]) * Math.PI) / 180;
+      const x = Math.sin(dLat / 2) ** 2 + Math.cos((a[0] * Math.PI) / 180) * Math.cos((b[0] * Math.PI) / 180) * Math.sin(dLng / 2) ** 2;
+      return R * 2 * Math.atan2(Math.sqrt(x), Math.sqrt(1 - x));
+    }
+
+    function toggleRouteTracking() {
+      if (state.routeWatchId !== null) {
+        stopRouteTracking();
+        showToast("⏹ रूट ट्रैकिंग बंद की गई");
+        return;
+      }
+      if (!navigator.geolocation) {
+        showToast("❌ इस ब्राउज़र में GPS ट्रैकिंग उपलब्ध नहीं है", true);
+        return;
+      }
+      state.routePoints = [];
+      state.lastLivePushTs = 0;
+      const btn = document.getElementById("routeTrackBtn");
+      btn.textContent = "⏹ रूट ट्रैकिंग बंद करें";
+      btn.className = "px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold shadow cursor-pointer";
+      state.routeWatchId = navigator.geolocation.watchPosition(
+        (pos) => {
+          const pt = [pos.coords.latitude, pos.coords.longitude];
+          const prev = state.routePoints[state.routePoints.length - 1];
+          if (!prev || haversineKm(prev, pt) >= 0.01) {
+            state.routePoints.push(pt);
+          }
+          const km = computeRouteDistanceKm(state.routePoints);
+          document.getElementById("fRouteInfo").value = `सक्रिय (${state.routePoints.length} पॉइंट, ${km.toFixed(2)} किमी)`;
+          if (state.routePolyline) state.routePolyline.setLatLngs(state.routePoints);
+          setMapPin(pt[0], pt[1], `लाइव ट्रैकिंग (±${Math.round(pos.coords.accuracy)}m)`);
+          broadcastInspectorLiveLocation(pt[0], pt[1], pos.coords.accuracy, state.routePoints.length === 1);
+        },
+        () => {
+          showToast("⚠️ रूट ट्रैकिंग के लिए लोकेशन अनुमति दें", true);
+          stopRouteTracking();
+        },
+        { enableHighAccuracy: true, maximumAge: 3000, timeout: 12000 }
+      );
+      showToast("🛰️ लाइव रूट ट्रैकिंग शुरू — लोकेशन एडमिन को सिंक होगी");
+    }
+
+    function stopRouteTracking() {
+      const wasActive = state.routeWatchId !== null;
+      if (state.routeWatchId !== null && navigator.geolocation) {
+        navigator.geolocation.clearWatch(state.routeWatchId);
+      }
+      state.routeWatchId = null;
+      if (wasActive && state.user?.role === "inspector") {
+        const lat = parseFloat(document.getElementById("fLat")?.value);
+        const lng = parseFloat(document.getElementById("fLng")?.value);
+        if (!isNaN(lat) && !isNaN(lng)) {
+          broadcastInspectorLiveLocation(lat, lng, 0, true);
+        }
+      }
+      const btn = document.getElementById("routeTrackBtn");
+      if (btn) {
+        btn.textContent = "🛰️ लाइव रूट ट्रैकिंग शुरू करें";
+        btn.className = "px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold shadow cursor-pointer";
+      }
+    }
+
+    /* Compressed Photo Upload (max 3, max 640px JPEG) */
+    function handlePhotoUpload(ev) {
+      const files = Array.from(ev.target.files || []);
+      for (const file of files) {
+        if (state.photos.length >= 3) {
+          showToast("अधिकतम 3 फोटो ही अपलोड किए जा सकते हैं", true);
+          break;
+        }
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            const maxW = 640;
+            const scale = Math.min(1, maxW / img.width);
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+            if (state.photos.length < 3) {
+              state.photos.push(canvas.toDataURL("image/jpeg", 0.65));
+              renderPhotoGrid();
+            }
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      }
+      ev.target.value = "";
+    }
+
+    function renderPhotoGrid() {
+      const grid = document.getElementById("photoPreviewGrid");
+      grid.innerHTML = state.photos.map((src, i) => `
+        <div class="relative w-24 h-24 rounded-xl overflow-hidden border-2 border-[#0a5c36] shadow">
+          <img src="${src}" alt="स्थल फोटो ${i + 1}" class="w-full h-full object-cover" />
+          <button type="button" onclick="state.photos.splice(${i},1);renderPhotoGrid()" class="absolute top-1 right-1 w-6 h-6 rounded-full bg-rose-600 text-white text-xs font-extrabold cursor-pointer shadow">✕</button>
+        </div>
+      `).join("");
+    }
+
+    function submitInspectionReport() {
+      const officerName = (document.getElementById("fOfficerName").value || "").trim();
+      const date = document.getElementById("fDate").value || getTodayISO();
+      if (!officerName) {
+        showToast("❌ कृपया निरीक्षण अधिकारी का नाम दर्ज करें", true);
+        document.getElementById("fOfficerName").focus();
+        return;
+      }
+
+      const c = CENTER_BY_ID[state.user.centerId];
+      const mota = numVal("fMota"), patla = numVal("fPatla"), sarna = numVal("fSarna");
+      const totalBuy = +(mota + patla + sarna).toFixed(2);
+      const millerLift = numVal("fMillerLift"), sangrahanLift = numVal("fSangrahanLift");
+      const totalLift = +(millerLift + sangrahanLift).toFixed(2);
+      const balance = +Math.max(0, totalBuy - totalLift).toFixed(2);
+      const liftPct = totalBuy > 0 ? +Math.min(100, (totalLift / totalBuy) * 100).toFixed(1) : 0;
+
+      const tokenIssued = Math.round(numVal("fTokenIssued"));
+      const tokenFarmers = Math.round(numVal("fTokenFarmers"));
+      const tokenPending = Math.max(0, tokenIssued - tokenFarmers);
+      const tokenQty = numVal("fTokenQty");
+      const tokenBoughtQty = numVal("fTokenBoughtQty");
+      const tokenPct = tokenIssued > 0
+        ? +Math.min(100, (tokenFarmers / tokenIssued) * 100).toFixed(1)
+        : (tokenQty > 0 ? +Math.min(100, (tokenBoughtQty / tokenQty) * 100).toFixed(1) : 0);
+
+      const checklist = CHECKLIST_ITEMS.map((label, idx) => {
+        const sel = document.querySelector(`input[name="chk_${idx}"]:checked`);
+        return { item: label, status: sel ? sel.value : "हाँ" };
+      });
+
+      const rep = {
+        repId: "REP_" + Date.now() + "_" + Math.floor(Math.random() * 900 + 100),
+        createdAt: new Date().toISOString(),
+        date,
+        centerId: c.id,
+        socId: c.socId,
+        samiti: c.samiti,
+        kendra: c.kendra,
+        anubhag: c.anubhag,
+        tehsil: c.tehsil,
+        officerName,
+        officerDesig: (document.getElementById("fOfficerDesig").value || "").trim(),
+        officerMobile: (document.getElementById("fOfficerMobile").value || "").trim(),
+        lat: document.getElementById("fLat").value || "",
+        lng: document.getElementById("fLng").value || "",
+        routeInfo: document.getElementById("fRouteInfo").value || "",
+        routePoints: state.routePoints.slice(-200),
+        distanceKm: Number(computeRouteDistanceKm(state.routePoints).toFixed(2)),
+        mota, patla, sarna, totalBuy,
+        millerLift, sangrahanLift, totalLift, balance, liftPct,
+        gunnyNew: Math.round(numVal("fGunnyNew")),
+        gunnyOld: Math.round(numVal("fGunnyOld")),
+        gunnyStatus: document.getElementById("fGunnyStatus").value,
+        tokenIssued, tokenFarmers, tokenPending, tokenQty, tokenBoughtQty, tokenPct,
+        checklist,
+        photos: state.photos.slice(),
+        remarks: (document.getElementById("fRemarks").value || "").trim()
+      };
+
+      state.reports.unshift(rep);
+      if (rep.lat && rep.lng) {
+        broadcastInspectorLiveLocation(parseFloat(rep.lat), parseFloat(rep.lng), 0, true);
+      }
+      saveLocalData(true);
+      pushReportToCloud(rep);
+      resetInspectionForm();
+      renderInspectorHistory();
+      switchInspTab("history");
+      showToast("✅ निरीक्षण रिपोर्ट सफलतापूर्वक सबमिट व सुरक्षित हुई!");
+    }
+
+    function resetInspectionForm() {
+      ["fMota","fPatla","fSarna","fMillerLift","fSangrahanLift","fGunnyNew","fGunnyOld","fTokenIssued","fTokenFarmers","fTokenQty","fTokenBoughtQty","fRemarks"].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.value = "";
+      });
+      state.photos = [];
+      renderPhotoGrid();
+      buildChecklistUI();
+      recalcPaddy();
+      recalcTokens();
+    }
+
+    function getMyReports() {
+      if (!state.user || state.user.role !== "inspector") return [];
+      return state.reports.filter((r) => r.centerId === state.user.centerId);
+    }
+
+    function renderInspectorHistory() {
+      const list = getMyReports();
+      document.getElementById("myRepCount").textContent = list.length;
+      const wrap = document.getElementById("inspReportsList");
+      if (!list.length) {
+        wrap.innerHTML = `<div class="bg-white rounded-2xl border border-slate-200 p-8 text-center text-xs font-semibold text-slate-500">अभी इस उपार्जन केंद्र की कोई निरीक्षण रिपोर्ट सबमिट नहीं हुई है।</div>`;
+        return;
+      }
+      wrap.innerHTML = list.map((r) => renderReportCardHTML(r, false)).join("");
+    }
+
+    function openChangePassModal() {
+      document.getElementById("oldPassIn").value = "";
+      document.getElementById("newPassIn").value = "";
+      openModal("passModal");
+    }
+
+    function saveInspectorNewPass() {
+      const oldP = (document.getElementById("oldPassIn").value || "").trim();
+      const newP = (document.getElementById("newPassIn").value || "").trim();
+      const cid = state.user.centerId;
+      if (oldP !== getCenterPassword(cid)) {
+        showToast("❌ वर्तमान पासवर्ड गलत है", true);
+        return;
+      }
+      if (newP.length < 4) {
+        showToast("❌ नया पासवर्ड कम से कम 4 अक्षर का रखें", true);
+        return;
+      }
+      state.passwords[cid] = newP;
+      saveLocalData(true);
+      pushPasswordsToCloud();
+      closeModal("passModal");
+      showToast("✅ पासवर्ड सफलतापूर्वक बदल दिया गया");
+    }
+
+    /* ============================================================================
+       5. DISTRICT ADMIN DASHBOARD & 113-CENTER PASSWORD MANAGER
+       ============================================================================ */
+    function initAdminView() {
+      renderAdminDashboard();
+      renderCentersManager();
+      renderAdminLiveGps();
+    }
+
+    function switchAdminTab(tab) {
+      const activeCls = "px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold bg-[#0a5c36] text-white shadow cursor-pointer";
+      const idleCls = "px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold bg-white text-slate-700 border border-slate-300 hover:bg-emerald-50 cursor-pointer";
+      document.getElementById("admTabReports").className = tab === "reports" ? activeCls : idleCls;
+      document.getElementById("admTabLiveGps").className = tab === "livegps" ? activeCls : idleCls;
+      document.getElementById("admTabCenters").className = tab === "centers" ? activeCls : idleCls;
+
+      document.getElementById("admReportsPane").classList.toggle("hidden", tab !== "reports");
+      document.getElementById("admLiveGpsPane").classList.toggle("hidden", tab !== "livegps");
+      document.getElementById("admCentersPane").classList.toggle("hidden", tab !== "centers");
+
+      if (tab === "centers") renderCentersManager();
+      if (tab === "livegps") {
+        renderAdminLiveGps();
+        setTimeout(() => { if (state.adminLiveMap) state.adminLiveMap.invalidateSize(); }, 200);
+      }
+    }
+
+    function fmtLocalTime(iso) {
+      if (!iso) return "-";
+      try {
+        return new Date(iso).toLocaleString("hi-IN", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
+      } catch (e) {
+        return iso.slice(0, 16).replace("T", " ");
+      }
+    }
+
+    function getMergedLiveTrackerEntries() {
+      const map = new Map();
+      // 1. Seed from submitted reports that have GPS
+      for (const r of state.reports) {
+        if (!r.lat || !r.lng) continue;
+        const prev = map.get(r.centerId);
+        if (!prev || (r.createdAt || "") > (prev.updatedAt || "")) {
+          map.set(r.centerId, {
+            centerId: r.centerId,
+            kendra: r.kendra,
+            samiti: r.samiti,
+            anubhag: r.anubhag,
+            tehsil: r.tehsil,
+            officerName: r.officerName || "निरीक्षक अधिकारी",
+            officerMobile: r.officerMobile || "",
+            lat: r.lat,
+            lng: r.lng,
+            tracking: false,
+            routePoints: Array.isArray(r.routePoints) ? r.routePoints : [],
+            distanceKm: Number(r.distanceKm || 0),
+            updatedAt: r.createdAt || r.date || "",
+            source: "report"
+          });
+        }
+      }
+      // 2. Overlay newer real-time liveLocations pings
+      for (const cid of Object.keys(state.liveLocations || {})) {
+        const lv = state.liveLocations[cid];
+        if (!lv || !lv.lat || !lv.lng) continue;
+        const prev = map.get(cid);
+        if (!prev || (lv.updatedAt || "") >= (prev.updatedAt || "")) {
+          map.set(cid, Object.assign({}, lv, { source: "live" }));
+        }
+      }
+      return Array.from(map.values()).sort((a, b) => (b.updatedAt || "").localeCompare(a.updatedAt || ""));
+    }
+
+    function renderAdminLiveGps() {
+      const allEntries = getMergedLiveTrackerEntries();
+      const countEl = document.getElementById("liveGpsCount");
+      if (countEl) countEl.textContent = allEntries.length;
+
+      const hint = document.getElementById("liveGpsCloudHint");
+      if (hint) {
+        hint.classList.toggle("hidden", Boolean(state.cloudUrl || state.canvasFb.active));
+      }
+
+      const anFilter = document.getElementById("liveGpsAnubhag")?.value || "";
+      const entries = anFilter ? allEntries.filter((e) => e.anubhag === anFilter) : allEntries;
+
+      const listEl = document.getElementById("adminLiveOfficersList");
+      if (listEl) {
+        if (!entries.length) {
+          listEl.innerHTML = `<div class="bg-white rounded-2xl border border-emerald-100 p-8 text-center text-xs font-semibold text-slate-500">अभी किसी निरीक्षक की लाइव GPS लोकेशन प्राप्त नहीं हुई है। निरीक्षक लॉगिन में GPS कैप्चर या लाइव रूट ट्रैकिंग शुरू करते ही यहाँ नक्शे और सूची में दिखाई देगी।</div>`;
+        } else {
+          listEl.innerHTML = entries.map((e) => {
+            const ageMin = e.updatedAt ? (Date.now() - new Date(e.updatedAt).getTime()) / 60000 : 9999;
+            const isLiveNow = Boolean(e.tracking) && ageMin <= 20;
+            return `
+              <div class="bg-white rounded-2xl shadow-sm border ${isLiveNow ? "border-emerald-400" : "border-slate-200"} p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                <div class="space-y-0.5 text-xs">
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <span class="font-extrabold text-[#074226] text-sm">${escapeHtml(e.kendra)} (${escapeHtml(e.centerId)})</span>
+                    ${isLiveNow
+                      ? '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-extrabold">🟢 लाइव ट्रैकिंग सक्रिय</span>'
+                      : '<span class="px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 text-[11px] font-extrabold">📍 अंतिम GPS लोकेशन</span>'}
+                  </div>
+                  <div class="text-slate-700 font-semibold">
+                    👮 ${escapeHtml(e.officerName)}${e.officerMobile ? ` • 📞 ${escapeHtml(e.officerMobile)}` : ""} • ${escapeHtml(e.anubhag)} / ${escapeHtml(e.tehsil)}
+                  </div>
+                  <div class="text-[11px] text-slate-500">
+                    📍 ${escapeHtml(e.lat)}, ${escapeHtml(e.lng)} ${e.distanceKm ? `• 🛣️ दूरी: ${Number(e.distanceKm).toFixed(2)} किमी` : ""} • 🕒 ${escapeHtml(fmtLocalTime(e.updatedAt))}
+                  </div>
+                </div>
+                <div class="flex flex-wrap gap-1.5 shrink-0">
+                  <button type="button" onclick="focusAdminLiveMarker('${e.centerId}')" class="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-[#0a5c36] text-[#0a5c36] text-xs font-extrabold cursor-pointer">📍 मैप पर देखें</button>
+                  <a href="https://maps.google.com/?q=${encodeURIComponent(e.lat)},${encodeURIComponent(e.lng)}" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold">🗺️ Google Maps</a>
+                </div>
+              </div>
+            `;
+          }).join("");
+        }
+      }
+
+      // Render Leaflet Map if pane is visible
+      const pane = document.getElementById("admLiveGpsPane");
+      if (!pane || pane.classList.contains("hidden")) return;
+      const mapEl = document.getElementById("adminLiveMap");
+      if (!mapEl) return;
+      if (typeof L === "undefined") {
+        mapEl.innerHTML = `<div class="p-6 text-center text-xs font-bold text-slate-500">ऑफ़लाइन मोड — नीचे सूची में हर निरीक्षक का Google Maps लिंक उपलब्ध है।</div>`;
+        return;
+      }
+      if (!state.adminLiveMap) {
+        state.adminLiveMap = L.map("adminLiveMap").setView([22.0672, 81.6881], 10);
+        addMapTileLayers(state.adminLiveMap);
+        state.adminLiveLayer = L.layerGroup().addTo(state.adminLiveMap);
+      } else {
+        state.adminLiveLayer.clearLayers();
+      }
+
+      const bounds = [];
+      for (const e of entries) {
+        const lat = parseFloat(e.lat);
+        const lng = parseFloat(e.lng);
+        if (isNaN(lat) || isNaN(lng)) continue;
+        bounds.push([lat, lng]);
+
+        const ageMin = e.updatedAt ? (Date.now() - new Date(e.updatedAt).getTime()) / 60000 : 9999;
+        const isLiveNow = Boolean(e.tracking) && ageMin <= 20;
+        const popupHtml = `
+          <div style="font-size:12px;line-height:1.45;">
+            <strong>${escapeHtml(e.kendra)} (${escapeHtml(e.centerId)})</strong><br>
+            👮 ${escapeHtml(e.officerName)}<br>
+            🕒 ${escapeHtml(fmtLocalTime(e.updatedAt))}${e.distanceKm ? `<br>🛣️ दूरी: ${Number(e.distanceKm).toFixed(2)} किमी` : ""}<br>
+            <a href="https://maps.google.com/?q=${encodeURIComponent(e.lat)},${encodeURIComponent(e.lng)}" target="_blank" rel="noopener" style="color:#0a5c36;font-weight:800;text-decoration:underline;">🗺️ Google Maps में खोलें</a>
+          </div>
+        `;
+        const marker = L.circleMarker([lat, lng], {
+          radius: isLiveNow ? 10 : 8,
+          fillColor: isLiveNow ? "#16a34a" : "#2563eb",
+          color: "#ffffff",
+          weight: 2.5,
+          fillOpacity: 0.95
+        }).bindPopup(popupHtml);
+        marker.addTo(state.adminLiveLayer);
+
+        if (Array.isArray(e.routePoints) && e.routePoints.length >= 2) {
+          L.polyline(e.routePoints, { color: "#1d4ed8", weight: 4, opacity: 0.8 }).addTo(state.adminLiveLayer);
+        }
+      }
+      if (bounds.length === 1) {
+        state.adminLiveMap.setView(bounds[0], 14);
+      } else if (bounds.length > 1) {
+        state.adminLiveMap.fitBounds(bounds, { padding: [30, 30] });
+      }
+    }
+
+    function focusAdminLiveMarker(centerId) {
+      const e = getMergedLiveTrackerEntries().find((x) => x.centerId === centerId);
+      if (!e || !state.adminLiveMap) return;
+      const lat = parseFloat(e.lat);
+      const lng = parseFloat(e.lng);
+      if (!isNaN(lat) && !isNaN(lng)) {
+        state.adminLiveMap.setView([lat, lng], 15);
+        document.getElementById("adminLiveMap")?.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+    }
+
+    function onAnubhagFilterChange() {
+      const an = document.getElementById("fltAnubhag").value;
+      const sel = document.getElementById("fltTehsil");
+      const map = {
+        "": [
+          ["मुंगेली", "मुंगेली (32)"], ["जरहागाँव", "जरहागाँव (11)"],
+          ["लोरमी", "लोरमी (24)"], ["लालपुर", "लालपुर (14)"],
+          ["पथरिया", "पथरिया (20)"], ["सरगांव", "सरगांव (12)"]
+        ],
+        "मुंगेली": [["मुंगेली", "मुंगेली (32)"], ["जरहागाँव", "जरहागाँव (11)"]],
+        "लोरमी": [["लोरमी", "लोरमी (24)"], ["लालपुर", "लालपुर (14)"]],
+        "पथरिया": [["पथरिया", "पथरिया (20)"], ["सरगांव", "सरगांव (12)"]]
+      };
+      const opts = map[an] || map[""];
+      sel.innerHTML = `<option value="">सभी तहसील</option>` + opts.map(([v, l]) => `<option value="${v}">${l}</option>`).join("");
+      renderAdminDashboard();
+    }
+
+    function clearAdminFilters() {
+      document.getElementById("fltAnubhag").value = "";
+      onAnubhagFilterChange();
+      document.getElementById("fltDate").value = "";
+      document.getElementById("fltSearch").value = "";
+      renderAdminDashboard();
+    }
+
+    function getFilteredAdminReports() {
+      const an = document.getElementById("fltAnubhag").value;
+      const th = document.getElementById("fltTehsil").value;
+      const dt = document.getElementById("fltDate").value;
+      const q = normalizeText(document.getElementById("fltSearch").value);
+      return state.reports.filter((r) => {
+        if (an && r.anubhag !== an) return false;
+        if (th && r.tehsil !== th) return false;
+        if (dt && r.date !== dt) return false;
+        if (q) {
+          const c = CENTER_BY_ID[r.centerId] || {};
+          const hay = normalizeText(`${r.centerId} ${r.socId} ${r.kendra} ${r.samiti} ${r.officerName} ${r.tehsil} ${c.en || ""}`);
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    function renderAdminDashboard() {
+      const rows = getFilteredAdminReports();
+      const uniqueCenters = new Set(rows.map((r) => r.centerId)).size;
+      const sum = (fn) => rows.reduce((a, r) => a + (Number(fn(r)) || 0), 0);
+
+      const mota = sum((r) => r.mota);
+      const patla = sum((r) => r.patla);
+      const sarna = sum((r) => r.sarna);
+      const buy = sum((r) => r.totalBuy);
+      const lift = sum((r) => r.totalLift);
+      const bal = sum((r) => r.balance);
+      const pct = buy > 0 ? (lift / buy) * 100 : 0;
+      const tIss = sum((r) => r.tokenIssued);
+      const tFrm = sum((r) => r.tokenFarmers);
+      const tQty = sum((r) => r.tokenQty);
+
+      document.getElementById("kpiInspCount").textContent = rows.length;
+      document.getElementById("kpiCentersCovered").textContent = `${uniqueCenters} / 113 केंद्र निरीक्षित`;
+      document.getElementById("kpiTotalBuy").textContent = fmt2(buy);
+      document.getElementById("kpiVarietySplit").textContent = `मोटा: ${fmt2(mota)} | पतला: ${fmt2(patla)} | सरना: ${fmt2(sarna)}`;
+      document.getElementById("kpiTotalLift").textContent = fmt2(lift);
+      document.getElementById("kpiLiftSplit").textContent = `शेष: ${fmt2(bal)} (उठाव: ${pct.toFixed(1)}%)`;
+      document.getElementById("kpiTokens").textContent = `${tFrm} / ${tIss}`;
+      document.getElementById("kpiTokenQty").textContent = `टोकन मात्रा: ${fmt2(tQty)} क्विं.`;
+
+      const listWrap = document.getElementById("adminReportsList");
+      if (!rows.length) {
+        listWrap.innerHTML = `<div class="bg-white rounded-2xl border border-emerald-100 p-8 text-center text-xs font-semibold text-slate-500">वर्तमान फ़िल्टर में कोई निरीक्षण रिपोर्ट उपलब्ध नहीं है। निरीक्षक लॉगिन से रिपोर्ट सबमिट होते ही यहाँ स्वतः दिखाई देगी।</div>`;
+        return;
+      }
+      listWrap.innerHTML = rows.map((r) => renderReportCardHTML(r, true)).join("");
+    }
+
+    function renderReportCardHTML(r, isAdmin) {
+      return `
+        <div class="bg-white rounded-2xl shadow-sm border border-emerald-100 p-4 space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2 pb-2.5 border-b border-slate-100">
+            <div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="text-sm sm:text-base font-extrabold text-[#074226]">${escapeHtml(r.kendra)}</span>
+                <span class="px-2 py-0.5 rounded-lg bg-[#0a5c36] text-white text-[11px] font-extrabold">${escapeHtml(r.centerId)}</span>
+              </div>
+              <div class="text-[11.5px] text-slate-600 mt-0.5">
+                समिति: <strong>${escapeHtml(r.samiti)}</strong> (${escapeHtml(r.socId || "-")}) • ${escapeHtml(r.anubhag)} / ${escapeHtml(r.tehsil)} • दिनांक: <strong>${escapeHtml(r.date)}</strong>
+              </div>
+              <div class="text-[11.5px] text-slate-700 mt-0.5">
+                👮 निरीक्षक: <strong>${escapeHtml(r.officerName)}</strong>${r.officerDesig ? ` (${escapeHtml(r.officerDesig)})` : ""}${r.lat ? ` • 📍 ${escapeHtml(r.lat)}, ${escapeHtml(r.lng)}` : ""}
+              </div>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" onclick="viewReportDetail('${r.repId}')" class="px-2.5 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 border border-[#0a5c36] text-[#0a5c36] text-[11px] font-extrabold cursor-pointer">👁️ विवरण</button>
+              ${r.lat && r.lng ? `<a href="https://maps.google.com/?q=${encodeURIComponent(r.lat)},${encodeURIComponent(r.lng)}" target="_blank" rel="noopener" class="px-2.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-extrabold">🗺️ Maps</a>` : ""}
+              <button type="button" onclick="openSinglePdf('${r.repId}')" class="px-2.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-extrabold cursor-pointer">📄 PDF</button>
+              <button type="button" onclick="openSingleExcel('${r.repId}')" class="px-2.5 py-1.5 rounded-lg bg-[#0a5c36] hover:bg-[#074226] text-white text-[11px] font-extrabold cursor-pointer">📊 Excel</button>
+              <button type="button" onclick="shareSingleWhatsApp('${r.repId}')" class="px-2.5 py-1.5 rounded-lg bg-green-600 hover:bg-green-700 text-white text-[11px] font-extrabold cursor-pointer">📲 WhatsApp</button>
+              ${isAdmin ? `<button type="button" onclick="askDeleteReport('${r.repId}')" class="px-2.5 py-1.5 rounded-lg bg-slate-200 hover:bg-rose-100 hover:text-rose-700 text-slate-700 text-[11px] font-extrabold cursor-pointer">🗑️</button>` : ""}
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-2 text-[11.5px]">
+            <div class="rounded-xl bg-emerald-50/70 border border-emerald-100 p-2.5">
+              <div class="text-slate-600 font-semibold">कुल खरीदी (क्विं.)</div>
+              <div class="text-sm font-extrabold text-[#074226]">${fmt2(r.totalBuy)}</div>
+              <div class="text-[10.5px] text-slate-500">मो:${fmt2(r.mota)} | प:${fmt2(r.patla)} | स:${fmt2(r.sarna)}</div>
+            </div>
+            <div class="rounded-xl bg-blue-50/70 border border-blue-100 p-2.5">
+              <div class="text-slate-600 font-semibold">कुल परिवहन उठाव</div>
+              <div class="text-sm font-extrabold text-blue-800">${fmt2(r.totalLift)} क्विं.</div>
+              <div class="text-[10.5px] text-slate-500">मिलर:${fmt2(r.millerLift)} | सं.:${fmt2(r.sangrahanLift)}</div>
+            </div>
+            <div class="rounded-xl bg-amber-50/70 border border-amber-100 p-2.5">
+              <div class="text-slate-600 font-semibold">शेष धान स्कंध</div>
+              <div class="text-sm font-extrabold text-amber-800">${fmt2(r.balance)} क्विं.</div>
+              <div class="text-[10.5px] text-slate-500">उठाव: ${r.liftPct}%</div>
+            </div>
+            <div class="rounded-xl bg-purple-50/70 border border-purple-100 p-2.5">
+              <div class="text-slate-600 font-semibold">टोकन किसान / जारी</div>
+              <div class="text-sm font-extrabold text-purple-800">${r.tokenFarmers} / ${r.tokenIssued}</div>
+              <div class="text-[10.5px] text-slate-500">मात्रा: ${fmt2(r.tokenQty)} क्विं.</div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function viewReportDetail(repId) {
+      const r = state.reports.find((x) => x.repId === repId);
+      if (!r) return;
+      const chkHtml = (r.checklist || [])
+        .map((c) => `<tr><td class="p-2 border-b border-slate-200">${escapeHtml(c.item)}</td><td class="p-2 border-b border-slate-200 font-extrabold">${escapeHtml(c.status)}</td></tr>`)
+        .join("");
+      const phHtml = (r.photos || [])
+        .map((src) => `<img src="${src}" class="w-36 h-36 object-cover rounded-xl border border-slate-300 shadow-sm" />`)
+        .join("");
+
+      document.getElementById("detailModalBody").innerHTML = `
+        <div class="rounded-2xl bg-emerald-50 border border-emerald-200 p-3 leading-relaxed">
+          <strong>उपार्जन केंद्र:</strong> ${escapeHtml(r.kendra)} (${escapeHtml(r.centerId)}) | <strong>समिति:</strong> ${escapeHtml(r.samiti)} (${escapeHtml(r.socId)})<br>
+          <strong>अनुभाग / तहसील:</strong> ${escapeHtml(r.anubhag)} / ${escapeHtml(r.tehsil)} | <strong>दिनांक:</strong> ${escapeHtml(r.date)}<br>
+          <strong>निरीक्षक:</strong> ${escapeHtml(r.officerName)}${r.officerDesig ? ` (${escapeHtml(r.officerDesig)})` : ""}${r.officerMobile ? ` | 📞 ${escapeHtml(r.officerMobile)}` : ""}<br>
+          <strong>GPS लोकेशन:</strong> ${r.lat && r.lng ? `${escapeHtml(r.lat)}, ${escapeHtml(r.lng)} (${escapeHtml(r.routeInfo || "कैप्चर")}) — <a href="https://maps.google.com/?q=${encodeURIComponent(r.lat)},${encodeURIComponent(r.lng)}" target="_blank" rel="noopener" class="text-blue-700 underline font-extrabold">🗺️ Google Maps में खोलें</a>` : "दर्ज नहीं"}
+        </div>
+        ${r.lat && r.lng ? `<div id="detailReportMap" class="w-full h-52 rounded-xl border border-slate-300 z-10 overflow-hidden bg-slate-100"></div>` : ""}
+        <div class="overflow-x-auto rounded-xl border border-slate-200">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-[#0a5c36] text-white">
+                <th class="p-2">मोटा</th><th class="p-2">पतला</th><th class="p-2">सरना</th><th class="p-2">कुल खरीदी</th>
+                <th class="p-2">मिलर उठाव</th><th class="p-2">संग्रहण उठाव</th><th class="p-2">कुल उठाव</th><th class="p-2">शेष स्कंध</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="p-2">${fmt2(r.mota)}</td><td class="p-2">${fmt2(r.patla)}</td><td class="p-2">${fmt2(r.sarna)}</td>
+                <td class="p-2 font-extrabold">${fmt2(r.totalBuy)}</td><td class="p-2">${fmt2(r.millerLift)}</td><td class="p-2">${fmt2(r.sangrahanLift)}</td>
+                <td class="p-2 font-extrabold">${fmt2(r.totalLift)}</td><td class="p-2 font-extrabold">${fmt2(r.balance)} (${r.liftPct}%)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="overflow-x-auto rounded-xl border border-slate-200">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-[#0a5c36] text-white">
+                <th class="p-2">जारी टोकन</th><th class="p-2">खरीदी किसान</th><th class="p-2">लंबित टोकन</th>
+                <th class="p-2">टोकन कुल मात्रा</th><th class="p-2">टोकन खरीदी मात्रा</th><th class="p-2">बारदाना (नया/पुराना)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="p-2">${r.tokenIssued}</td><td class="p-2">${r.tokenFarmers}</td><td class="p-2">${r.tokenPending}</td>
+                <td class="p-2">${fmt2(r.tokenQty)}</td><td class="p-2">${fmt2(r.tokenBoughtQty)}</td>
+                <td class="p-2">${r.gunnyNew} / ${r.gunnyOld} (${escapeHtml(r.gunnyStatus)})</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="overflow-x-auto rounded-xl border border-slate-200">
+          <table class="w-full text-left border-collapse">
+            <thead><tr class="bg-[#0a5c36] text-white"><th class="p-2">7-बिंदु भौतिक सत्यापन चेकलिस्ट</th><th class="p-2">स्थिति</th></tr></thead>
+            <tbody>${chkHtml}</tbody>
+          </table>
+        </div>
+        ${r.remarks ? `<div class="rounded-xl bg-amber-50 border border-amber-200 p-3"><strong>टिप्पणी / निर्देश:</strong> ${escapeHtml(r.remarks)}</div>` : ""}
+        ${phHtml ? `<div class="flex flex-wrap gap-2.5">${phHtml}</div>` : ""}
+      `;
+      openModal("detailModal");
+      if (r.lat && r.lng && typeof L !== "undefined") {
+        setTimeout(() => {
+          const el = document.getElementById("detailReportMap");
+          if (!el) return;
+          if (state.detailLeafletMap) {
+            try { state.detailLeafletMap.remove(); } catch (e) {}
+            state.detailLeafletMap = null;
+          }
+          const lat = parseFloat(r.lat);
+          const lng = parseFloat(r.lng);
+          if (isNaN(lat) || isNaN(lng)) return;
+          state.detailLeafletMap = L.map("detailReportMap").setView([lat, lng], 14);
+          addMapTileLayers(state.detailLeafletMap);
+          L.marker([lat, lng]).addTo(state.detailLeafletMap).bindPopup(`${r.kendra} (${r.officerName})`).openPopup();
+          if (Array.isArray(r.routePoints) && r.routePoints.length >= 2) {
+            const poly = L.polyline(r.routePoints, { color: "#1d4ed8", weight: 4 }).addTo(state.detailLeafletMap);
+            state.detailLeafletMap.fitBounds(poly.getBounds(), { padding: [20, 20] });
+          }
+        }, 200);
+      }
+    }
+
+    function askDeleteReport(repId) {
+      state.pendingDeleteRepId = repId;
+      openModal("deleteConfirmModal");
+    }
+
+    function confirmDeleteReport() {
+      const repId = state.pendingDeleteRepId;
+      state.pendingDeleteRepId = null;
+      closeModal("deleteConfirmModal");
+      if (!repId) return;
+      state.reports = state.reports.filter((r) => r.repId !== repId);
+      saveLocalData(true);
+      deleteReportFromCloud(repId);
+      renderAdminDashboard();
+      renderCentersManager();
+      showToast("रिपोर्ट हटाई गई");
+    }
+
+    function renderCentersManager() {
+      const q = normalizeText(document.getElementById("centerMgrSearch")?.value || "");
+      const an = document.getElementById("centerMgrAnubhag")?.value || "";
+      const st = document.getElementById("centerMgrStatus")?.value || "";
+      const inspectedSet = new Set(state.reports.map((r) => r.centerId));
+
+      let list = q ? searchLockedCenters(q) : PERMANENT_113_CENTERS;
+      list = list.filter((c) => {
+        if (an && c.anubhag !== an) return false;
+        const done = inspectedSet.has(c.id);
+        if (st === "done" && !done) return false;
+        if (st === "pending" && done) return false;
+        return true;
+      });
+
+      const tbody = document.getElementById("centersMgrTbody");
+      tbody.innerHTML = list.map((c) => {
+        const done = inspectedSet.has(c.id);
+        const pw = getCenterPassword(c.id);
+        return `
+          <tr class="hover:bg-emerald-50/50">
+            <td class="p-2.5">${c.sr}</td>
+            <td class="p-2.5 font-extrabold text-[#074226]">${c.id}</td>
+            <td class="p-2.5 font-bold">${escapeHtml(c.kendra)}</td>
+            <td class="p-2.5">${escapeHtml(c.samitiFull)}</td>
+            <td class="p-2.5">${escapeHtml(c.anubhag)} / ${escapeHtml(c.tehsil)}</td>
+            <td class="p-2.5 whitespace-nowrap">
+              ${done ? '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-extrabold">✅ निरीक्षित</span>' : '<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-extrabold">⏳ लंबित</span>'}
+            </td>
+            <td class="p-2.5 whitespace-nowrap">
+              <code class="px-2 py-0.5 rounded bg-slate-100 text-slate-800 font-bold mr-1.5">${escapeHtml(pw)}</code>
+              <button type="button" onclick="openResetPassModal('${c.id}')" class="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 border border-[#0a5c36] text-[#0a5c36] font-extrabold cursor-pointer">रिसेट / बदलें</button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function openResetPassModal(targetId) {
+      state.resetTargetId = targetId;
+      const lbl = document.getElementById("resetPassTargetLabel");
+      const inp = document.getElementById("adminResetPassInput");
+      if (targetId === "ADMIN") {
+        lbl.textContent = "🏛️ जिला एडमिन (ADMIN) का पासवर्ड बदलें";
+        inp.value = state.passwords["ADMIN"] || "admin123";
+      } else {
+        const c = CENTER_BY_ID[targetId];
+        lbl.textContent = `🔒 उपार्जन केंद्र: ${c.kendra} (${c.id}) — समिति: ${c.samiti}`;
+        inp.value = getCenterPassword(targetId);
+      }
+      openModal("adminResetPassModal");
+      setTimeout(() => inp.focus(), 100);
+    }
+
+    function confirmAdminResetPass() {
+      const targetId = state.resetTargetId;
+      const val = (document.getElementById("adminResetPassInput").value || "").trim();
+      if (!targetId) return;
+      if (val.length < 4) {
+        showToast("❌ पासवर्ड कम से कम 4 अक्षर/अंक का रखें", true);
+        return;
+      }
+      state.passwords[targetId] = val;
+      saveLocalData(true);
+      pushPasswordsToCloud();
+      closeModal("adminResetPassModal");
+      renderCentersManager();
+      const name = targetId === "ADMIN" ? "जिला एडमिन" : (CENTER_BY_ID[targetId]?.kendra || targetId);
+      showToast(`✅ ${name} का नया पासवर्ड '${val}' सेट व सिंक किया गया`);
+    }
+
+    /* ============================================================================
+       6. EXCEL (.xlsx / .xls / .csv / TSV), HINDI PDF & WHATSAPP EXPORTS
+       ============================================================================ */
+    function reportToFlatObj(r, idx) {
+      return {
+        "क्र.": idx + 1,
+        "दिनांक": r.date,
+        "8-अंकीय केंद्र ID": r.centerId,
+        "उपार्जन केंद्र": r.kendra,
+        "समिति का नाम": r.samiti,
+        "6-अंकीय समिति कोड": r.socId,
+        "अनुभाग": r.anubhag,
+        "तहसील": r.tehsil,
+        "निरीक्षक का नाम": r.officerName,
+        "पदनाम": r.officerDesig || "",
+        "मोबाइल": r.officerMobile || "",
+        "मोटा धान (क्विं.)": Number(r.mota || 0),
+        "पतला धान (क्विं.)": Number(r.patla || 0),
+        "सरना धान (क्विं.)": Number(r.sarna || 0),
+        "कुल खरीदी योग (क्विं.)": Number(r.totalBuy || 0),
+        "मिलर परिवहन (क्विं.)": Number(r.millerLift || 0),
+        "संग्रहण परिवहन (क्विं.)": Number(r.sangrahanLift || 0),
+        "कुल परिवहन उठाव (क्विं.)": Number(r.totalLift || 0),
+        "शेष धान स्कंध (क्विं.)": Number(r.balance || 0),
+        "उठाव %": Number(r.liftPct || 0),
+        "जारी टोकन": Number(r.tokenIssued || 0),
+        "टोकन खरीदी किसान": Number(r.tokenFarmers || 0),
+        "शेष टोकन": Number(r.tokenPending || 0),
+        "टोकन कुल मात्रा (क्विं.)": Number(r.tokenQty || 0),
+        "टोकन खरीदी मात्रा (क्विं.)": Number(r.tokenBoughtQty || 0),
+        "नया बारदाना": Number(r.gunnyNew || 0),
+        "पुराना बारदाना": Number(r.gunnyOld || 0),
+        "बारदाना स्थिति": r.gunnyStatus || "",
+        "GPS लोकेशन": r.lat ? `${r.lat}, ${r.lng}` : "",
+        "Google Maps लिंक": r.lat && r.lng ? `https://maps.google.com/?q=${r.lat},${r.lng}` : "",
+        "टिप्पणी": r.remarks || ""
+      };
+    }
+
+    function openSingleExcel(repId) {
+      const r = state.reports.find((x) => x.repId === repId);
+      if (r) openExcelModal([r], `निरीक्षण_${r.kendra}_${r.centerId}`);
+    }
+
+    function openExcelModal(rows, title) {
+      state.exportRows = rows || [];
+      state.exportTitle = title || "मुंगेली_निरीक्षण_रिपोर्ट";
+      document.getElementById("excelModalSummary").textContent =
+        `कुल रिकॉर्ड: ${state.exportRows.length} (3-शीट Excel: निरीक्षण_रिपोर्ट + अनुभाग_तहसील_सारांश + समस्त 113_उपार्जन_केंद्र)`;
+
+      const flat = state.exportRows.length
+        ? state.exportRows.map((r, i) => reportToFlatObj(r, i))
+        : [{ "सूचना": "अभी कोई निरीक्षण रिपोर्ट दर्ज नहीं — शीट 3 में सभी 113 केंद्र डाउनलोड होंगे।" }];
+
+      const cols = Object.keys(flat[0]);
+      document.getElementById("excelPreviewTable").innerHTML = `
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="bg-[#0a5c36] text-white">${cols.slice(0, 10).map((k) => `<th class="p-2 whitespace-nowrap">${escapeHtml(k)}</th>`).join("")}</tr>
+          </thead>
+          <tbody class="divide-y divide-slate-200">
+            ${flat.slice(0, 12).map((row) => `<tr>${cols.slice(0, 10).map((k) => `<td class="p-2 whitespace-nowrap">${escapeHtml(row[k])}</td>`).join("")}</tr>`).join("")}
+          </tbody>
+        </table>
+      `;
+      openModal("excelModal");
+    }
+
+    function buildSummarySheetRows(rows) {
+      const groups = {};
+      for (const c of PERMANENT_113_CENTERS) {
+        const key = `${c.anubhag}|${c.tehsil}`;
+        if (!groups[key]) {
+          groups[key] = {
+            "अनुभाग": c.anubhag, "तहसील": c.tehsil, "कुल केंद्र": 0, "निरीक्षण संख्या": 0,
+            "मोटा (क्विं.)": 0, "पतला (क्विं.)": 0, "सरना (क्विं.)": 0, "कुल खरीदी": 0,
+            "मिलर उठाव": 0, "संग्रहण उठाव": 0, "कुल उठाव": 0, "शेष स्कंध": 0,
+            "जारी टोकन": 0, "खरीदी किसान": 0
+          };
+        }
+        groups[key]["कुल केंद्र"] += 1;
+      }
+      for (const r of rows) {
+        const key = `${r.anubhag}|${r.tehsil}`;
+        if (groups[key]) {
+          groups[key]["निरीक्षण संख्या"] += 1;
+          groups[key]["मोटा (क्विं.)"] += Number(r.mota || 0);
+          groups[key]["पतला (क्विं.)"] += Number(r.patla || 0);
+          groups[key]["सरना (क्विं.)"] += Number(r.sarna || 0);
+          groups[key]["कुल खरीदी"] += Number(r.totalBuy || 0);
+          groups[key]["मिलर उठाव"] += Number(r.millerLift || 0);
+          groups[key]["संग्रहण उठाव"] += Number(r.sangrahanLift || 0);
+          groups[key]["कुल उठाव"] += Number(r.totalLift || 0);
+          groups[key]["शेष स्कंध"] += Number(r.balance || 0);
+          groups[key]["जारी टोकन"] += Number(r.tokenIssued || 0);
+          groups[key]["खरीदी किसान"] += Number(r.tokenFarmers || 0);
+        }
+      }
+      return Object.values(groups);
+    }
+
+    function triggerBlobDownload(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => {
+        if (a.parentNode) document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }, 1500);
+    }
+
+    function downloadXlsxReal() {
+      if (typeof XLSX === "undefined") {
+        showToast("⚠️ ऑफ़लाइन मोड — .xls फ़ाइल डाउनलोड की जा रही है");
+        downloadXlsOffline();
+        return;
+      }
+      const wb = XLSX.utils.book_new();
+      const repData = state.exportRows.length
+        ? state.exportRows.map((r, i) => reportToFlatObj(r, i))
+        : [{ "सूचना": "कोई निरीक्षण रिपोर्ट दर्ज नहीं" }];
+      const ws1 = XLSX.utils.json_to_sheet(repData);
+      const ws2 = XLSX.utils.json_to_sheet(buildSummarySheetRows(state.exportRows));
+      const ws3 = XLSX.utils.json_to_sheet(
+        PERMANENT_113_CENTERS.map((c) => ({
+          "क्र.": c.sr,
+          "समिति का नाम": c.samitiFull,
+          "उपार्जन केंद्र का नाम": c.kendra,
+          "उपार्जन केंद्र की आई डी": c.id,
+          "अनुभाग": c.anubhag,
+          "तहसील": c.tehsil
+        }))
+      );
+      XLSX.utils.book_append_sheet(wb, ws1, "निरीक्षण_रिपोर्ट");
+      XLSX.utils.book_append_sheet(wb, ws2, "अनुभाग_तहसील_सारांश");
+      XLSX.utils.book_append_sheet(wb, ws3, "113_उपार्जन_केंद्र");
+      XLSX.writeFile(wb, `${state.exportTitle}_${getTodayISO()}.xlsx`);
+      showToast("✅ Excel (.xlsx) 3-शीट डाउनलोड प्रारंभ");
+    }
+
+    function downloadCentersMasterExcel() {
+      state.exportRows = state.reports;
+      state.exportTitle = "मुंगेली_113_उपार्जन_केंद्र_मास्टर";
+      downloadXlsxReal();
+    }
+
+    function downloadXlsOffline() {
+      const flat = state.exportRows.length
+        ? state.exportRows.map((r, i) => reportToFlatObj(r, i))
+        : PERMANENT_113_CENTERS.map((c) => ({
+            "क्र.": c.sr, "समिति": c.samitiFull, "उपार्जन केंद्र": c.kendra,
+            "केंद्र ID": c.id, "अनुभाग": c.anubhag, "तहसील": c.tehsil
+          }));
+      const cols = Object.keys(flat[0]);
+      const html = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="UTF-8"></head><body><table border="1"><tr>${cols.map((c) => `<th style="background:#0a5c36;color:#fff;">${escapeHtml(c)}</th>`).join("")}</tr>${flat.map((r) => `<tr>${cols.map((c) => `<td>${escapeHtml(r[c])}</td>`).join("")}</tr>`).join("")}</table></body></html>`;
+      triggerBlobDownload(new Blob(["\ufeff" + html], { type: "application/vnd.ms-excel;charset=utf-8;" }), `${state.exportTitle}_${getTodayISO()}.xls`);
+      showToast("✅ ऑफ़लाइन Excel (.xls) डाउनलोड प्रारंभ");
+    }
+
+    function downloadCsvUtf8() {
+      const flat = state.exportRows.length
+        ? state.exportRows.map((r, i) => reportToFlatObj(r, i))
+        : PERMANENT_113_CENTERS.map((c) => ({
+            "क्र.": c.sr, "समिति": c.samitiFull, "उपार्जन केंद्र": c.kendra,
+            "केंद्र ID": c.id, "अनुभाग": c.anubhag, "तहसील": c.tehsil
+          }));
+      const cols = Object.keys(flat[0]);
+      const csvEsc = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+      const lines = [cols.map(csvEsc).join(",")].concat(flat.map((r) => cols.map((c) => csvEsc(r[c])).join(",")));
+      triggerBlobDownload(new Blob(["\ufeff" + lines.join("\r\n")], { type: "text/csv;charset=utf-8;" }), `${state.exportTitle}_${getTodayISO()}.csv`);
+      showToast("✅ हिंदी CSV (.csv) डाउनलोड प्रारंभ");
+    }
+
+    function copyExcelTsv() {
+      const flat = state.exportRows.length
+        ? state.exportRows.map((r, i) => reportToFlatObj(r, i))
+        : PERMANENT_113_CENTERS.map((c) => ({
+            "क्र.": c.sr, "समिति": c.samitiFull, "उपार्जन केंद्र": c.kendra,
+            "केंद्र ID": c.id, "अनुभाग": c.anubhag, "तहसील": c.tehsil
+          }));
+      const cols = Object.keys(flat[0]);
+      const tsv = [cols.join("\t")]
+        .concat(flat.map((r) => cols.map((c) => String(r[c] ?? "").replace(/\t|\n/g, " ")).join("\t")))
+        .join("\n");
+      if (copyToClipboard(tsv)) showToast("✅ तालिका कॉपी हुई — Excel/WPS में पेस्ट करें");
+      else showToast("❌ कॉपी करने में समस्या आई", true);
+    }
+
+    /* Hindi PDF */
+    function openSinglePdf(repId) {
+      const r = state.reports.find((x) => x.repId === repId);
+      if (r) openPdfModal([r], `निरीक्षण रिपोर्ट — ${r.kendra} (${r.centerId})`);
+    }
+
+    function openPdfModal(rows, heading) {
+      const list = rows || [];
+      state.exportTitle = heading.replace(/[^\u0900-\u097Fa-zA-Z0-9_-]+/g, "_");
+      let bodyHtml = `
+        <div class="text-center mb-3 pb-2 border-b-2 border-[#0a5c36]">
+          <h2 class="text-base font-extrabold text-[#0a5c36]">जिला मुंगेली (छत्तीसगढ़) — धान उपार्जन केंद्र निरीक्षण रिपोर्ट</h2>
+          <div class="text-[11px] text-slate-600 font-semibold">${escapeHtml(heading)} • खरीफ विपणन वर्ष 2026-27 • प्रिंट दिनांक: ${getTodayISO()}</div>
+        </div>
+      `;
+      if (!list.length) {
+        bodyHtml += `<p class="text-center py-8 text-slate-500 font-semibold">कोई निरीक्षण रिपोर्ट उपलब्ध नहीं है।</p>`;
+      } else if (list.length === 1) {
+        const r = list[0];
+        bodyHtml += `
+          <table class="w-full border border-slate-300 border-collapse mb-3 text-[11px]">
+            <tr><th class="p-1.5 bg-[#0a5c36] text-white border border-slate-300 text-left">उपार्जन केंद्र</th><td class="p-1.5 border border-slate-300 font-bold">${escapeHtml(r.kendra)} (${r.centerId})</td><th class="p-1.5 bg-[#0a5c36] text-white border border-slate-300 text-left">समिति</th><td class="p-1.5 border border-slate-300">${escapeHtml(r.samiti)} (${r.socId})</td></tr>
+            <tr><th class="p-1.5 bg-[#0a5c36] text-white border border-slate-300 text-left">अनुभाग / तहसील</th><td class="p-1.5 border border-slate-300">${escapeHtml(r.anubhag)} / ${escapeHtml(r.tehsil)}</td><th class="p-1.5 bg-[#0a5c36] text-white border border-slate-300 text-left">निरीक्षण दिनांक</th><td class="p-1.5 border border-slate-300">${r.date}</td></tr>
+            <tr><th class="p-1.5 bg-[#0a5c36] text-white border border-slate-300 text-left">निरीक्षक अधिकारी</th><td class="p-1.5 border border-slate-300">${escapeHtml(r.officerName)} (${escapeHtml(r.officerDesig || "-")})</td><th class="p-1.5 bg-[#0a5c36] text-white border border-slate-300 text-left">GPS लोकेशन</th><td class="p-1.5 border border-slate-300">${r.lat ? `${r.lat}, ${r.lng}` : "-"}</td></tr>
+          </table>
+          <table class="w-full border border-slate-300 border-collapse mb-3 text-[11px]">
+            <thead><tr class="bg-[#0a5c36] text-white"><th class="p-1.5 border">मोटा (क्विं.)</th><th class="p-1.5 border">पतला (क्विं.)</th><th class="p-1.5 border">सरना (क्विं.)</th><th class="p-1.5 border">कुल खरीदी</th><th class="p-1.5 border">मिलर उठाव</th><th class="p-1.5 border">संग्रहण उठाव</th><th class="p-1.5 border">कुल उठाव</th><th class="p-1.5 border">शेष स्कंध</th></tr></thead>
+            <tbody><tr><td class="p-1.5 border">${fmt2(r.mota)}</td><td class="p-1.5 border">${fmt2(r.patla)}</td><td class="p-1.5 border">${fmt2(r.sarna)}</td><td class="p-1.5 border font-bold">${fmt2(r.totalBuy)}</td><td class="p-1.5 border">${fmt2(r.millerLift)}</td><td class="p-1.5 border">${fmt2(r.sangrahanLift)}</td><td class="p-1.5 border font-bold">${fmt2(r.totalLift)}</td><td class="p-1.5 border font-bold">${fmt2(r.balance)} (${r.liftPct}%)</td></tr></tbody>
+          </table>
+          <table class="w-full border border-slate-300 border-collapse mb-3 text-[11px]">
+            <thead><tr class="bg-[#0a5c36] text-white"><th class="p-1.5 border">जारी टोकन</th><th class="p-1.5 border">खरीदी किसान</th><th class="p-1.5 border">लंबित टोकन</th><th class="p-1.5 border">टोकन मात्रा</th><th class="p-1.5 border">खरीदी मात्रा</th><th class="p-1.5 border">बारदाना (नया/पुराना)</th></tr></thead>
+            <tbody><tr><td class="p-1.5 border">${r.tokenIssued}</td><td class="p-1.5 border">${r.tokenFarmers}</td><td class="p-1.5 border">${r.tokenPending}</td><td class="p-1.5 border">${fmt2(r.tokenQty)}</td><td class="p-1.5 border">${fmt2(r.tokenBoughtQty)}</td><td class="p-1.5 border">${r.gunnyNew}/${r.gunnyOld} (${escapeHtml(r.gunnyStatus)})</td></tr></tbody>
+          </table>
+          <table class="w-full border border-slate-300 border-collapse mb-3 text-[11px]">
+            <thead><tr class="bg-[#0a5c36] text-white"><th class="p-1.5 border text-left">7-बिंदु भौतिक सत्यापन चेकलिस्ट</th><th class="p-1.5 border text-left">स्थिति</th></tr></thead>
+            <tbody>${(r.checklist || []).map((c) => `<tr><td class="p-1.5 border">${escapeHtml(c.item)}</td><td class="p-1.5 border font-bold">${escapeHtml(c.status)}</td></tr>`).join("")}</tbody>
+          </table>
+          ${r.remarks ? `<p class="text-[11px]"><strong>टिप्पणी / निर्देश:</strong> ${escapeHtml(r.remarks)}</p>` : ""}
+        `;
+      } else {
+        bodyHtml += `
+          <div class="overflow-x-auto">
+            <table class="w-full border border-slate-300 border-collapse text-[10.5px]">
+              <thead>
+                <tr class="bg-[#0a5c36] text-white">
+                  <th class="p-1.5 border">क्र.</th><th class="p-1.5 border">दिनांक</th><th class="p-1.5 border">केंद्र व ID</th>
+                  <th class="p-1.5 border">अनुभाग/तहसील</th><th class="p-1.5 border">मोटा/पतला/सरना</th><th class="p-1.5 border">कुल खरीदी</th>
+                  <th class="p-1.5 border">मिलर/संग्रहण उठाव</th><th class="p-1.5 border">शेष स्कंध</th><th class="p-1.5 border">टोकन (किसान/जारी)</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${list.map((r, i) => `
+                  <tr>
+                    <td class="p-1.5 border">${i + 1}</td>
+                    <td class="p-1.5 border">${r.date}</td>
+                    <td class="p-1.5 border"><strong>${escapeHtml(r.kendra)}</strong><br>${r.centerId}</td>
+                    <td class="p-1.5 border">${escapeHtml(r.anubhag)} / ${escapeHtml(r.tehsil)}</td>
+                    <td class="p-1.5 border">${fmt2(r.mota)} / ${fmt2(r.patla)} / ${fmt2(r.sarna)}</td>
+                    <td class="p-1.5 border font-bold">${fmt2(r.totalBuy)}</td>
+                    <td class="p-1.5 border">${fmt2(r.millerLift)} / ${fmt2(r.sangrahanLift)} (कुल: ${fmt2(r.totalLift)})</td>
+                    <td class="p-1.5 border font-bold">${fmt2(r.balance)} (${r.liftPct}%)</td>
+                    <td class="p-1.5 border">${r.tokenFarmers} / ${r.tokenIssued}</td>
+                  </tr>`).join("")}
+              </tbody>
+            </table>
+          </div>
+        `;
+      }
+      document.getElementById("pdfPrintArea").innerHTML = bodyHtml;
+      openModal("pdfModal");
+    }
+
+    function downloadPdfFile() {
+      const el = document.getElementById("pdfPrintArea");
+      if (typeof html2pdf === "undefined") {
+        showToast("🖨️ प्रिंट विंडो खुल रही है — Save as PDF चुनें");
+        window.print();
+        return;
+      }
+      showToast("⏳ हिंदी PDF तैयार हो रही है...");
+      html2pdf()
+        .set({
+          margin: 8,
+          filename: `${state.exportTitle || "मुंगेली_रिपोर्ट"}_${getTodayISO()}.pdf`,
+          image: { type: "jpeg", quality: 0.95 },
+          html2canvas: { scale: 2, useCORS: true },
+          jsPDF: { unit: "mm", format: "a4", orientation: "landscape" }
+        })
+        .from(el)
+        .save()
+        .then(() => showToast("✅ हिंदी PDF डाउनलोड हुई"))
+        .catch(() => {
+          showToast("⚠️ सीधे प्रिंट / Save as PDF का उपयोग करें");
+          window.print();
+        });
+    }
+
+    /* WhatsApp Sharing & Copy */
+    function buildSingleWaText(r) {
+      return [
+        `🌾 *धान उपार्जन केंद्र निरीक्षण रिपोर्ट (जिला मुंगेली)*`,
+        `🏛️ केंद्र: *${r.kendra}* (ID: ${r.centerId})`,
+        `📋 समिति: ${r.samiti} (${r.socId}) | ${r.anubhag}/${r.tehsil}`,
+        `📅 दिनांक: ${r.date} | 👮 निरीक्षक: ${r.officerName}`,
+        `✅ खरीदी (क्विं.): मोटा ${fmt2(r.mota)} | पतला ${fmt2(r.patla)} | सरना ${fmt2(r.sarna)} = *कुल ${fmt2(r.totalBuy)}*`,
+        `🚚 उठाव (क्विं.): मिलर ${fmt2(r.millerLift)} | संग्रहण ${fmt2(r.sangrahanLift)} = *कुल ${fmt2(r.totalLift)}*`,
+        `📦 शेष स्कंध: *${fmt2(r.balance)} क्विं.* (उठाव ${r.liftPct}%)`,
+        `🎫 टोकन: खरीदी किसान ${r.tokenFarmers}/${r.tokenIssued} | मात्रा ${fmt2(r.tokenQty)} क्विं.`,
+        r.lat ? `📍 GPS: https://maps.google.com/?q=${r.lat},${r.lng}` : "",
+        r.remarks ? `📝 टिप्पणी: ${r.remarks}` : ""
+      ].filter(Boolean).join("\n");
+    }
+
+    function buildAdminSummaryWaText() {
+      const rows = getFilteredAdminReports();
+      const sum = (fn) => rows.reduce((a, r) => a + (Number(fn(r)) || 0), 0);
+      return [
+        `🏛️ *जिला मुंगेली — धान उपार्जन निरीक्षण सारांश (${getTodayISO()})*`,
+        `📋 कुल निरीक्षण रिपोर्ट: *${rows.length}* (निरीक्षित केंद्र: ${new Set(rows.map((r) => r.centerId)).size}/113)`,
+        `🌾 कुल धान खरीदी: *${fmt2(sum((r) => r.totalBuy))} क्विं.* (मोटा: ${fmt2(sum((r) => r.mota))}, पतला: ${fmt2(sum((r) => r.patla))}, सरना: ${fmt2(sum((r) => r.sarna))})`,
+        `🚚 कुल परिवहन उठाव: *${fmt2(sum((r) => r.totalLift))} क्विं.* (मिलर: ${fmt2(sum((r) => r.millerLift))}, संग्रहण: ${fmt2(sum((r) => r.sangrahanLift))})`,
+        `📦 शेष धान स्कंध: *${fmt2(sum((r) => r.balance))} क्विं.*`,
+        `🎫 टोकन: खरीदी किसान ${sum((r) => r.tokenFarmers)} / जारी ${sum((r) => r.tokenIssued)}`
+      ].join("\n");
+    }
+
+    function openWhatsAppModalWithText(txt) {
+      state.waCurrentText = txt;
+      document.getElementById("waTextPreview").value = txt;
+      openModal("whatsappModal");
+    }
+
+    function shareSingleWhatsApp(repId) {
+      const r = state.reports.find((x) => x.repId === repId);
+      if (!r) return;
+      openWhatsAppModalWithText(buildSingleWaText(r));
+    }
+
+    function shareAdminSummaryWhatsApp() {
+      openWhatsAppModalWithText(buildAdminSummaryWaText());
+    }
+
+    function copyAdminSummaryWhatsApp() {
+      if (copyToClipboard(buildAdminSummaryWaText())) showToast("✅ WhatsApp सारांश संदेश कॉपी हो गया!");
+      else showToast("❌ कॉपी करने में समस्या आई", true);
+    }
+
+    function openWaDirectLink() {
+      window.open("https://wa.me/?text=" + encodeURIComponent(state.waCurrentText), "_blank");
+    }
+
+    function copyWaModalText() {
+      if (copyToClipboard(state.waCurrentText)) showToast("✅ WhatsApp संदेश कॉपी हो गया!");
+    }
+
+    /* ============================================================================
+       7. FIREBASE REALTIME DATABASE REST AUTO-SYNC (113 MOBILES <-> ADMIN)
+       ============================================================================ */
+    function updateSyncPill() {
+      const pill = document.getElementById("syncStatusPill");
+      if (!pill) return;
+      if (state.cloudUrl || state.canvasFb.active) {
+        pill.textContent = "☁️ ऑटो-सिंक सक्रिय";
+        pill.className = "inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-400/30 border border-emerald-200 text-white text-[11px] font-extrabold";
+      } else {
+        pill.textContent = "💾 लोकल मोड";
+        pill.className = "inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/15 border border-white/25 text-white text-[11px] font-bold";
+      }
+    }
+
+    function openCloudModal() {
+      document.getElementById("firebaseUrlInput").value = state.cloudUrl;
+      openModal("cloudModal");
+    }
+
+    function saveCloudUrl() {
+      const u = (document.getElementById("firebaseUrlInput").value || "").trim().replace(/\/+$/, "");
+      if (!u.startsWith("https://")) {
+        showToast("❌ सही https:// Firebase URL दर्ज करें", true);
+        return;
+      }
+      state.cloudUrl = u;
+      safeSetLS(LS_CLOUD, u);
+      updateSyncPill();
+      closeModal("cloudModal");
+      syncAllSources(true);
+    }
+
+    function clearCloudUrl() {
+      state.cloudUrl = "";
+      safeRemoveLS(LS_CLOUD);
+      updateSyncPill();
+      closeModal("cloudModal");
+      showToast("बाहरी Firebase URL हटाया गया");
+    }
+
+    async function pushReportToCloud(rep) {
+      // 1. Optional Canvas Firestore
+      if (state.canvasFb.active) {
+        try {
+          const { db, appId, mod } = state.canvasFb;
+          await mod.setDoc(mod.doc(db, "artifacts", appId, "public", "data", "mungeli_reports", rep.repId), rep);
+        } catch (e) {}
+      }
+      // 2. External Firebase Realtime Database REST
+      if (state.cloudUrl) {
+        try {
+          await fetch(`${state.cloudUrl}/reports/${encodeURIComponent(rep.repId)}.json`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(rep)
+          });
+        } catch (e) {}
+      }
+    }
+
+    async function deleteReportFromCloud(repId) {
+      if (state.canvasFb.active) {
+        try {
+          const { db, appId, mod } = state.canvasFb;
+          await mod.deleteDoc(mod.doc(db, "artifacts", appId, "public", "data", "mungeli_reports", repId));
+        } catch (e) {}
+      }
+      if (state.cloudUrl) {
+        try {
+          await fetch(`${state.cloudUrl}/reports/${encodeURIComponent(repId)}.json`, { method: "DELETE" });
+        } catch (e) {}
+      }
+    }
+
+    async function pushLiveLocationToCloud(payload) {
+      if (state.canvasFb.active) {
+        try {
+          const { db, appId, mod } = state.canvasFb;
+          await mod.setDoc(mod.doc(db, "artifacts", appId, "public", "data", "mungeli_live_locations", payload.centerId), payload);
+        } catch (e) {}
+      }
+      if (state.cloudUrl) {
+        try {
+          await fetch(`${state.cloudUrl}/liveLocations/${encodeURIComponent(payload.centerId)}.json`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+        } catch (e) {}
+      }
+    }
+
+    async function pushPasswordsToCloud() {
+      if (state.canvasFb.active) {
+        try {
+          const { db, appId, mod } = state.canvasFb;
+          await mod.setDoc(mod.doc(db, "artifacts", appId, "public", "data", "mungeli_config", "passwords"), state.passwords);
+        } catch (e) {}
+      }
+      if (state.cloudUrl) {
+        try {
+          await fetch(`${state.cloudUrl}/passwords.json`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(state.passwords)
+          });
+        } catch (e) {}
+      }
+    }
+
+    async function syncAllSources(showMsg) {
+      loadLocalData();
+      if (!state.cloudUrl) {
+        refreshActiveViews();
+        if (showMsg) {
+          showToast(state.canvasFb.active
+            ? `✅ क्लाउड ऑटो-सिंक सक्रिय (${state.reports.length} रिपोर्ट्स)`
+            : "ℹ️ लोकल सिंक पूर्ण (113 मोबाइल सिंक हेतु Firebase URL जोड़ें)");
+        }
+        return;
+      }
+      try {
+        const [rRes, pRes, lRes] = await Promise.all([
+          fetch(`${state.cloudUrl}/reports.json`),
+          fetch(`${state.cloudUrl}/passwords.json`),
+          fetch(`${state.cloudUrl}/liveLocations.json`)
+        ]);
+        if (!rRes.ok) throw new Error("HTTP " + rRes.status);
+        const rObj = await rRes.json();
+        const pObj = pRes.ok ? await pRes.json() : null;
+        const lObj = lRes.ok ? await lRes.json() : null;
+
+        if (rObj && typeof rObj === "object") {
+          const merged = new Map();
+          for (const r of state.reports) merged.set(r.repId, r);
+          for (const k of Object.keys(rObj)) {
+            if (rObj[k] && rObj[k].repId) merged.set(rObj[k].repId, rObj[k]);
+          }
+          state.reports = Array.from(merged.values()).sort((a, b) =>
+            (b.createdAt || "").localeCompare(a.createdAt || "")
+          );
+        }
+        if (pObj && typeof pObj === "object") {
+          state.passwords = Object.assign({}, state.passwords, pObj);
+        }
+        if (lObj && typeof lObj === "object") {
+          for (const cid of Object.keys(lObj)) {
+            const lv = lObj[cid];
+            if (lv && lv.centerId) {
+              const prev = state.liveLocations[cid];
+              if (!prev || (lv.updatedAt || "") >= (prev.updatedAt || "")) {
+                state.liveLocations[cid] = lv;
+              }
+            }
+          }
+        }
+        saveLocalData(false);
+        refreshActiveViews();
+        if (showMsg) showToast(`✅ सिंक पूर्ण (${state.reports.length} रिपोर्ट्स, ${Object.keys(state.liveLocations).length} लाइव GPS)`);
+      } catch (e) {
+        if (showMsg) showToast("❌ सिंक त्रुटि — Firebase URL और Rules जाँचें", true);
+      }
+    }
+
+    /* ============================================================================
+       8. SAFE CANVAS ICON GENERATOR & PURE-JS CRC-32 PKZIP (.zip) BUILDER
+       ============================================================================ */
+    function drawRoundedRect(ctx, x, y, w, h, r) {
+      const radius = Math.min(r, w / 2, h / 2);
+      ctx.beginPath();
+      ctx.moveTo(x + radius, y);
+      ctx.lineTo(x + w - radius, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + radius);
+      ctx.lineTo(x + w, y + h - radius);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - radius, y + h);
+      ctx.lineTo(x + radius, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - radius);
+      ctx.lineTo(x, y + radius);
+      ctx.quadraticCurveTo(x, y, x + radius, y);
+      ctx.closePath();
+    }
+
+    function generatePwaIconDataUrl(size) {
+      const canvas = document.createElement("canvas");
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext("2d");
+
+      const pad = Math.round(size * 0.04);
+      const grad = ctx.createLinearGradient(0, 0, size, size);
+      grad.addColorStop(0, "#074226");
+      grad.addColorStop(1, "#0d7244");
+      drawRoundedRect(ctx, pad, pad, size - pad * 2, size - pad * 2, size * 0.22);
+      ctx.fillStyle = grad;
+      ctx.fill();
+
+      const bpad = Math.round(size * 0.09);
+      drawRoundedRect(ctx, bpad, bpad, size - bpad * 2, size - bpad * 2, size * 0.17);
+      ctx.strokeStyle = "#f5b942";
+      ctx.lineWidth = Math.max(2, size * 0.02);
+      ctx.stroke();
+
+      const cx = size / 2;
+      const cy = size * 0.43;
+      const rc = size * 0.23;
+      ctx.beginPath();
+      ctx.arc(cx, cy, rc, 0, Math.PI * 2);
+      ctx.fillStyle = "#147a48";
+      ctx.fill();
+      ctx.strokeStyle = "#facc55";
+      ctx.lineWidth = Math.max(2, size * 0.015);
+      ctx.stroke();
+
+      ctx.strokeStyle = "#fde06e";
+      ctx.lineWidth = Math.max(2, size * 0.02);
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(cx, cy + rc * 0.68);
+      ctx.lineTo(cx, cy - rc * 0.60);
+      ctx.stroke();
+
+      ctx.fillStyle = "#facc46";
+      for (let i = 0; i < 5; i++) {
+        const gy = cy + rc * 0.36 - i * rc * 0.21;
+        ctx.beginPath();
+        ctx.ellipse(cx - rc * 0.16, gy, rc * 0.13, rc * 0.065, -0.45, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.ellipse(cx + rc * 0.16, gy, rc * 0.13, rc * 0.065, 0.45, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.beginPath();
+      ctx.ellipse(cx, cy - rc * 0.64, rc * 0.08, rc * 0.14, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      const pillW = size * 0.68;
+      const pillH = size * 0.19;
+      const px = cx - pillW / 2;
+      const py = size * 0.70;
+      drawRoundedRect(ctx, px, py, pillW, pillH, pillH / 2);
+      ctx.fillStyle = "#f5b942";
+      ctx.fill();
+
+      ctx.fillStyle = "#073b22";
+      ctx.font = `800 ${Math.round(size * 0.095)}px 'Noto Sans Devanagari', sans-serif`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("मुंगेली 113", cx, py + pillH / 2 + size * 0.005);
+
+      return canvas.toDataURL("image/png");
+    }
+
+    function dataUrlToUint8Array(dataUrl) {
+      const b64 = dataUrl.split(",")[1] || "";
+      const bin = atob(b64);
+      const arr = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+      return arr;
+    }
+
+    const CRC32_TABLE = (() => {
+      const tbl = new Uint32Array(256);
+      for (let i = 0; i < 256; i++) {
+        let c = i;
+        for (let k = 0; k < 8; k++) c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+        tbl[i] = c >>> 0;
+      }
+      return tbl;
+    })();
+
+    function computeCrc32(bytes) {
+      let crc = 0xffffffff;
+      for (let i = 0; i < bytes.length; i++) crc = CRC32_TABLE[(crc ^ bytes[i]) & 0xff] ^ (crc >>> 8);
+      return (crc ^ 0xffffffff) >>> 0;
+    }
+
+    function buildZipUint8Array(fileEntries) {
+      const enc = new TextEncoder();
+      const localParts = [];
+      const centralParts = [];
+      let offset = 0;
+
+      const now = new Date();
+      const dosTime = ((now.getHours() << 11) | (now.getMinutes() << 5) | (now.getSeconds() >> 1)) & 0xffff;
+      const dosDate = ((((Math.max(1980, now.getFullYear()) - 1980) << 9) | ((now.getMonth() + 1) << 5) | now.getDate())) & 0xffff;
+
+      for (const entry of fileEntries) {
+        const nameBytes = enc.encode(entry.name);
+        const dataBytes = entry.data instanceof Uint8Array ? entry.data : enc.encode(String(entry.data));
+        const crc = computeCrc32(dataBytes);
+        const size = dataBytes.length;
+
+        const lh = new Uint8Array(30 + nameBytes.length);
+        const ldv = new DataView(lh.buffer);
+        ldv.setUint32(0, 0x04034b50, true);
+        ldv.setUint16(4, 20, true);
+        ldv.setUint16(6, 0x0800, true);
+        ldv.setUint16(8, 0, true);
+        ldv.setUint16(10, dosTime, true);
+        ldv.setUint16(12, dosDate, true);
+        ldv.setUint32(14, crc, true);
+        ldv.setUint32(18, size, true);
+        ldv.setUint32(22, size, true);
+        ldv.setUint16(26, nameBytes.length, true);
+        ldv.setUint16(28, 0, true);
+        lh.set(nameBytes, 30);
+        localParts.push(lh, dataBytes);
+
+        const ch = new Uint8Array(46 + nameBytes.length);
+        const cdv = new DataView(ch.buffer);
+        cdv.setUint32(0, 0x02014b50, true);
+        cdv.setUint16(4, 20, true);
+        cdv.setUint16(6, 20, true);
+        cdv.setUint16(8, 0x0800, true);
+        cdv.setUint16(10, 0, true);
+        cdv.setUint16(12, dosTime, true);
+        cdv.setUint16(14, dosDate, true);
+        cdv.setUint32(16, crc, true);
+        cdv.setUint32(20, size, true);
+        cdv.setUint32(24, size, true);
+        cdv.setUint16(28, nameBytes.length, true);
+        cdv.setUint16(30, 0, true);
+        cdv.setUint16(32, 0, true);
+        cdv.setUint16(34, 0, true);
+        cdv.setUint16(36, 0, true);
+        cdv.setUint32(38, 0, true);
+        cdv.setUint32(42, offset, true);
+        ch.set(nameBytes, 46);
+        centralParts.push(ch);
+
+        offset += lh.length + dataBytes.length;
+      }
+
+      const centralSize = centralParts.reduce((a, p) => a + p.length, 0);
+      const eocd = new Uint8Array(22);
+      const edv = new DataView(eocd.buffer);
+      edv.setUint32(0, 0x06054b50, true);
+      edv.setUint16(4, 0, true);
+      edv.setUint16(6, 0, true);
+      edv.setUint16(8, fileEntries.length, true);
+      edv.setUint16(10, fileEntries.length, true);
+      edv.setUint32(12, centralSize, true);
+      edv.setUint32(16, offset, true);
+      edv.setUint16(20, 0, true);
+
+      const out = new Uint8Array(offset + centralSize + eocd.length);
+      let pos = 0;
+      for (const p of localParts) { out.set(p, pos); pos += p.length; }
+      for (const p of centralParts) { out.set(p, pos); pos += p.length; }
+      out.set(eocd, pos);
+      return out;
+    }
+
+    function buildCleanBakedHtml() {
+      const clone = document.documentElement.cloneNode(true);
+      const mf = clone.querySelector("#pwaManifestLink");
+      if (mf) mf.setAttribute("href", "manifest.json");
+      const fav = clone.querySelector("#pwaFaviconLink");
+      if (fav) fav.setAttribute("href", "icon-192.png");
+      const appIcon = clone.querySelector("#pwaAppleIconLink");
+      if (appIcon) appIcon.setAttribute("href", "icon-192.png");
+
+      ["loginView", "inspectorLoginPane"].forEach((id) => {
+        const el = clone.querySelector("#" + id);
+        if (el) el.classList.remove("hidden");
+      });
+      [
+        "inspectorView", "adminView", "adminLoginPane", "topLogoutBtn", "toastBox",
+        "selectedCenterBanner", "smartSearchResults", "searchClearBtn", "pwaInstalledBadge",
+        "pwaNativeWrap", "detailModal", "excelModal", "pdfModal", "whatsappModal",
+        "cloudModal", "passModal", "adminResetPassModal", "deleteConfirmModal", "pwaModal",
+        "admLiveGpsPane", "inspGpsLiveBar", "liveGpsCloudHint"
+      ].forEach((id) => {
+        const el = clone.querySelector("#" + id);
+        if (el) el.classList.add("hidden");
+      });
+
+      ["gpsMap", "adminLiveMap", "adminLiveOfficersList", "inspReportsList", "adminReportsList", "centersMgrTbody", "photoPreviewGrid", "checklistContainer", "detailModalBody", "pdfPrintArea", "excelPreviewTable"].forEach((id) => {
+        const el = clone.querySelector("#" + id);
+        if (el) el.innerHTML = "";
+      });
+      const iconBox = clone.querySelector("#pwaIconPreviewBox");
+      if (iconBox) iconBox.innerHTML = "🌾";
+
+      ["centerSmartSearch", "inspLoginId", "fltSearch", "centerMgrSearch"].forEach((id) => {
+        const el = clone.querySelector("#" + id);
+        if (el) el.setAttribute("value", "");
+      });
+
+      let html = "<!DOCTYPE html>\n" + clone.outerHTML;
+      html = html.replace(
+        /const DEFAULT_CLOUD_URL = ".*?";/,
+        `const DEFAULT_CLOUD_URL = ${JSON.stringify(state.cloudUrl || "")};`
+      );
+      return html;
+    }
+
+    function generateCompletePwaZipBytes() {
+      const cleanHtml = buildCleanBakedHtml();
+      const icon192Bytes = dataUrlToUint8Array(generatePwaIconDataUrl(192));
+      const icon512Bytes = dataUrlToUint8Array(generatePwaIconDataUrl(512));
+
+      const manifestJson = JSON.stringify({
+        name: "धान उपार्जन केंद्र निरीक्षण पोर्टल — जिला मुंगेली (113 केंद्र)",
+        short_name: "धान निरीक्षण मुंगेली",
+        description: "जिला मुंगेली के समस्त 113 धान उपार्जन केंद्रों हेतु खरीफ 2026-27 निरीक्षण एवं मॉनिटरिंग ऐप",
+        start_url: "./index.html",
+        scope: "./",
+        display: "standalone",
+        orientation: "portrait",
+        background_color: "#0a5c36",
+        theme_color: "#0a5c36",
+        lang: "hi-IN",
+        icons: [
+          { src: "icon-192.png", sizes: "192x192", type: "image/png", purpose: "any maskable" },
+          { src: "icon-512.png", sizes: "512x512", type: "image/png", purpose: "any maskable" }
+        ]
+      }, null, 2);
+
+      const swJs = [
+        "const CACHE_NAME = 'mungeli-dhan-113-pwa-v28';",
+        "const CORE_ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];",
+        "self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE_NAME).then((c) => c.addAll(CORE_ASSETS)).then(() => self.skipWaiting())); });",
+        "self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))).then(() => self.clients.claim())); });",
+        "self.addEventListener('fetch', (e) => { if (e.request.url.includes('firebasedatabase.app') || e.request.url.includes('firebaseio.com')) { e.respondWith(fetch(e.request)); return; } e.respondWith(fetch(e.request).then((res) => { if (e.request.method === 'GET' && res && res.status === 200) { const cp = res.clone(); caches.open(CACHE_NAME).then((c) => c.put(e.request, cp)); } return res; }).catch(() => caches.match(e.request))); });"
+      ].join("\n");
+
+      const guideTxt = [
+        "धान उपार्जन केंद्र निरीक्षण पोर्टल — जिला मुंगेली (समस्त 113 केंद्र • खरीफ 2026-27)",
+        "========================================================================",
+        "1. इस ZIP को Unzip/Extract करें (index.html, manifest.json, sw.js, icon-192.png, icon-512.png)।",
+        "2. https://app.netlify.com/drop खोलें और अनज़िप किया फ़ोल्डर ड्रैग-एंड-ड्रॉप करें।",
+        "3. तैयार https:// लिंक को Chrome में खोलें -> ⋮ -> 'Install app' चुनें।",
+        "लॉगिन: निरीक्षक (8-अंकीय केंद्र ID / पासवर्ड 123456) | जिला एडमिन (ADMIN / admin123)"
+      ].join("\n");
+
+      return buildZipUint8Array([
+        { name: "index.html", data: cleanHtml },
+        { name: "manifest.json", data: manifestJson },
+        { name: "sw.js", data: swJs },
+        { name: "icon-192.png", data: icon192Bytes },
+        { name: "icon-512.png", data: icon512Bytes },
+        { name: "SETUP_GUIDE_HINDI.txt", data: guideTxt }
+      ]);
+    }
+
+    function downloadPwaZipBlob() {
+      try {
+        showToast("⏳ 6-फ़ाइल PWA पैकेज (.zip) तैयार हो रहा है...");
+        const zipBytes = generateCompletePwaZipBytes();
+        triggerBlobDownload(new Blob([zipBytes], { type: "application/zip" }), "mungeli-dhan-pwa-setup.zip");
+        showToast("✅ mungeli-dhan-pwa-setup.zip डाउनलोड प्रारंभ!");
+      } catch (e) {
+        showToast("⚠️ सीधा ZIP ब्लॉक हुआ — कृपया 'मोबाइल वैकल्पिक ZIP' या 'WhatsApp/Drive सेव' आज़माएँ", true);
+      }
+    }
+
+    function downloadPwaZipDataUri() {
+      try {
+        const zipBytes = generateCompletePwaZipBytes();
+        let binary = "";
+        const chunk = 0x8000;
+        for (let i = 0; i < zipBytes.length; i += chunk) {
+          binary += String.fromCharCode.apply(null, zipBytes.subarray(i, i + chunk));
+        }
+        const a = document.createElement("a");
+        a.href = "data:application/zip;base64," + btoa(binary);
+        a.download = "mungeli-dhan-pwa-setup.zip";
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(() => { if (a.parentNode) document.body.removeChild(a); }, 1500);
+        showToast("✅ मोबाइल वैकल्पिक ZIP डाउनलोड प्रारंभ!");
+      } catch (e) {
+        showToast("⚠️ कृपया 'WhatsApp/Drive सेव' या 'कोड कॉपी' उपयोग करें", true);
+      }
+    }
+
+    async function sharePwaZipNative() {
+      try {
+        const zipBytes = generateCompletePwaZipBytes();
+        const file = new File([zipBytes], "mungeli-dhan-pwa-setup.zip", { type: "application/zip" });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({
+            title: "धान निरीक्षण मुंगेली (113 केंद्र) — PWA पैकेज",
+            text: "जिला मुंगेली के 113 उपार्जन केंद्रों का संपूर्ण PWA ऐप पैकेज।",
+            files: [file]
+          });
+          showToast("✅ PWA पैकेज सफलतापूर्वक शेयर / सेव हुआ!");
+        } else {
+          downloadPwaZipBlob();
+        }
+      } catch (e) {
+        if (e && e.name !== "AbortError") downloadPwaZipBlob();
+      }
+    }
+
+    function copyBakedHtmlCode() {
+      if (copyToClipboard(buildCleanBakedHtml())) {
+        showToast("✅ पूरा index.html कोड कॉपी हो गया!");
+      } else {
+        showToast("❌ कोड कॉपी करने में समस्या आई", true);
+      }
+    }
+
+    function downloadBakedHtml() {
+      triggerBlobDownload(new Blob([buildCleanBakedHtml()], { type: "text/html;charset=utf-8" }), "index.html");
+      showToast("✅ Firebase URL सहित index.html डाउनलोड प्रारंभ!");
+    }
+
+    /* ============================================================================
+       9. MODALS, PWA DETECTION & BOOTSTRAP
+       ============================================================================ */
+    function openModal(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.remove("hidden");
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.add("hidden");
+    }
+
+    function openPwaModal() {
+      const iconBox = document.getElementById("pwaIconPreviewBox");
+      if (iconBox) {
+        iconBox.innerHTML = `<img src="${generatePwaIconDataUrl(192)}" alt="मुंगेली 113 आइकन" class="w-full h-full object-cover" />`;
+      }
+      const envTxt = document.getElementById("pwaEnvStatusText");
+      if (envTxt) {
+        if (state.isStandalone) {
+          envTxt.textContent = "✅ मोबाइल ऐप मोड सक्रिय — यह पोर्टल आपके डिवाइस में इंस्टॉल हो चुका है!";
+        } else if (state.deferredPwaPrompt) {
+          envTxt.textContent = "🟢 इंस्टॉल के लिए तैयार — नीचे हरे बटन पर टैप करके तुरंत इंस्टॉल करें।";
+        } else if (location.protocol === "https:") {
+          envTxt.textContent = "🌐 HTTPS लाइव लिंक सक्रिय — Chrome (⋮) या Safari (⬆️) से होम स्क्रीन पर जोड़ें।";
+        } else {
+          envTxt.textContent = "📦 नीचे से .zip पैकेज डाउनलोड करके Netlify / GitHub पर लाइव करें, फिर मोबाइल में इंस्टॉल करें।";
+        }
+      }
+      const cloudTxt = document.getElementById("pwaCloudBakeStatus");
+      if (cloudTxt) {
+        cloudTxt.textContent = state.cloudUrl
+          ? `☁️ क्लाउड सिंक URL संलग्न: ${state.cloudUrl} (.zip में ऑटो-सेव होगा)`
+          : "💾 लोकल मोड (एडमिन पैनल में Firebase URL सेव करने पर वह स्वतः .zip में जुड़ जाएगा)";
+      }
+      openModal("pwaModal");
+    }
+
+    async function triggerNativeInstall() {
+      if (!state.deferredPwaPrompt) {
+        showToast("कृपया Chrome के ऊपर दाएँ ⋮ → 'Install app' चुनें।");
+        return;
+      }
+      state.deferredPwaPrompt.prompt();
+      const choice = await state.deferredPwaPrompt.userChoice;
+      state.deferredPwaPrompt = null;
+      document.getElementById("pwaNativeWrap").classList.add("hidden");
+      if (choice && choice.outcome === "accepted") {
+        showToast("✅ ऐप आपके मोबाइल की होम स्क्रीन पर इंस्टॉल हो रहा है!");
+        closeModal("pwaModal");
+      }
+    }
+
+    function initPwaSupport() {
+      state.isStandalone = Boolean(
+        (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) ||
+        window.navigator.standalone === true
+      );
+      if (state.isStandalone) {
+        document.getElementById("pwaInstalledBadge")?.classList.remove("hidden");
+        const topBtn = document.getElementById("pwaInstallTopBtn");
+        if (topBtn) topBtn.textContent = "📦 PWA पैकेज";
+      }
+      if (location.protocol !== "https:" && location.protocol !== "http:") {
+        try {
+          const iconData = generatePwaIconDataUrl(192);
+          document.getElementById("pwaFaviconLink").href = iconData;
+          document.getElementById("pwaAppleIconLink").href = iconData;
+        } catch (e) {}
+      }
+      if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+        navigator.serviceWorker.register("sw.js").catch(() => {});
+      }
+      window.addEventListener("beforeinstallprompt", (e) => {
+        e.preventDefault();
+        state.deferredPwaPrompt = e;
+        document.getElementById("pwaNativeWrap")?.classList.remove("hidden");
+        const topBtn = document.getElementById("pwaInstallTopBtn");
+        if (topBtn) topBtn.textContent = "📲 ऐप इंस्टॉल करें";
+      });
+      window.addEventListener("appinstalled", () => {
+        state.isStandalone = true;
+        state.deferredPwaPrompt = null;
+        document.getElementById("pwaInstalledBadge")?.classList.remove("hidden");
+        document.getElementById("pwaNativeWrap")?.classList.add("hidden");
+        showToast("✅ धान निरीक्षण मुंगेली मोबाइल ऐप सफलतापूर्वक इंस्टॉल हो गया!");
+      });
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      loadLocalData();
+      initCrossTabSync();
+      initPwaSupport();
+      initOptionalCanvasFirebase();
+
+      try {
+        const saved = JSON.parse(safeGetLS(LS_SESSION, "null"));
+        if (saved && (saved.role === "admin" || (saved.role === "inspector" && CENTER_BY_ID[saved.centerId]))) {
+          state.user = saved;
+          openAppForUser();
+        }
+      } catch (e) {}
+
+      state.syncTimer = setInterval(() => {
+        if (state.cloudUrl && state.user) syncAllSources(false);
+      }, 10000);
+    });
+  </script>
+</body>
+</html>
