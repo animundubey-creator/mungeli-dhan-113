@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mungeli-dhan-113-pwa-v28';
+const CACHE_NAME = 'mungeli-dhan-113-pwa-v29';
 const CORE_ASSETS = [
   './',
   './index.html',
