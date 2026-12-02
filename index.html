@@ -114,12 +114,15 @@
           <p class="text-xs text-slate-600 font-semibold mt-0.5">अनुभाग: मुंगेली (43) • लोरमी (38) • पथरिया (32)</p>
         </div>
 
-        <!-- 2 Role Tabs -->
-        <div class="grid grid-cols-2 gap-1.5 bg-emerald-50 p-1.5 rounded-2xl border border-emerald-100 mb-5">
-          <button id="tabBtnInspector" type="button" onclick="switchLoginTab('inspector')" class="py-2.5 px-2 rounded-xl text-xs sm:text-sm font-extrabold transition-all bg-[#0a5c36] text-white shadow cursor-pointer">
-            👮 निरीक्षक / नोडल अधिकारी
+        <!-- 3 Role Tabs -->
+        <div class="grid grid-cols-3 gap-1.5 bg-emerald-50 p-1.5 rounded-2xl border border-emerald-100 mb-5">
+          <button id="tabBtnInspector" type="button" onclick="switchLoginTab('inspector')" class="py-2.5 px-1.5 rounded-xl text-[11px] sm:text-xs font-extrabold transition-all bg-[#0a5c36] text-white shadow cursor-pointer">
+            👮 केंद्र निरीक्षक
           </button>
-          <button id="tabBtnAdmin" type="button" onclick="switchLoginTab('admin')" class="py-2.5 px-2 rounded-xl text-xs sm:text-sm font-extrabold transition-all text-[#074226] hover:bg-emerald-100 cursor-pointer">
+          <button id="tabBtnAnubhag" type="button" onclick="switchLoginTab('anubhag')" class="py-2.5 px-1.5 rounded-xl text-[11px] sm:text-xs font-extrabold transition-all text-[#074226] hover:bg-emerald-100 cursor-pointer">
+            🏢 अनुभाग निरीक्षक
+          </button>
+          <button id="tabBtnAdmin" type="button" onclick="switchLoginTab('admin')" class="py-2.5 px-1.5 rounded-xl text-[11px] sm:text-xs font-extrabold transition-all text-[#074226] hover:bg-emerald-100 cursor-pointer">
             🏛️ जिला एडमिन
           </button>
         </div>
@@ -200,6 +203,52 @@
           </button>
         </div>
 
+        <!-- TAB 2: ANUBHAG INSPECTOR LOGIN -->
+        <div id="anubhagLoginPane" class="hidden space-y-4">
+          <div>
+            <label for="anubhagSelectLogin" class="block text-xs font-extrabold text-slate-800 mb-1.5">🏢 अपना अनुभाग चुनें</label>
+            <select id="anubhagSelectLogin" onchange="onAnubhagLoginSelectChange()" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-[#0a5c36] bg-emerald-50/40 text-sm font-extrabold text-[#074226] focus:outline-none focus:ring-2 focus:ring-emerald-200">
+              <option value="ANUBHAG_MUNGELI">मुंगेली अनुभाग (43 उपार्जन केंद्र) — ID: ANUBHAG_MUNGELI</option>
+              <option value="ANUBHAG_LORMI">लोरमी अनुभाग (38 उपार्जन केंद्र) — ID: ANUBHAG_LORMI</option>
+              <option value="ANUBHAG_PATHARIYA">पथरिया अनुभाग (32 उपार्जन केंद्र) — ID: ANUBHAG_PATHARIYA</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="anubhagIdInput" class="block text-xs font-extrabold text-slate-800 mb-1.5">🆔 अनुभाग निरीक्षक लॉगिन ID</label>
+            <input
+              type="text"
+              id="anubhagIdInput"
+              value="ANUBHAG_MUNGELI"
+              readonly
+              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50 text-sm font-extrabold text-[#074226] tracking-wider"
+            />
+          </div>
+
+          <div>
+            <label for="anubhagPassInput" class="block text-xs font-extrabold text-slate-800 mb-1.5">🔑 पासवर्ड (डिफ़ॉल्ट: 123456)</label>
+            <div class="relative">
+              <input
+                type="password"
+                id="anubhagPassInput"
+                value="123456"
+                placeholder="पासवर्ड दर्ज करें"
+                onkeydown="if(event.key==='Enter') loginAnubhag()"
+                class="w-full pl-3.5 pr-11 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold focus:outline-none focus:border-[#0a5c36] focus:ring-2 focus:ring-emerald-200"
+              />
+              <button type="button" onclick="togglePass('anubhagPassInput')" class="absolute right-3 top-1/2 -translate-y-1/2 text-base cursor-pointer" title="पासवर्ड देखें/छिपाएँ">👁️</button>
+            </div>
+          </div>
+
+          <button type="button" onclick="loginAnubhag()" class="w-full py-3.5 rounded-2xl bg-blue-700 hover:bg-blue-800 active:scale-[0.99] text-white font-extrabold text-sm shadow-lg transition-all cursor-pointer">
+            🔓 अनुभाग निरीक्षक मॉड्यूल में लॉगिन करें
+          </button>
+
+          <p class="text-xs text-slate-600 text-center bg-blue-50 border border-blue-200 rounded-xl py-2 px-3">
+            अपने अनुभाग की सभी समितियों व उपार्जन केंद्रों का डेटा दर्ज करें — सबमिट डेटा सीधे जिला एडमिन में सिंक होगा।
+          </p>
+        </div>
+
         <!-- TAB 2: DISTRICT ADMIN LOGIN -->
         <div id="adminLoginPane" class="hidden space-y-4">
           <div>
@@ -254,7 +303,7 @@
       <!-- Center Banner -->
       <div class="rounded-3xl bg-gradient-to-r from-[#074226] to-[#0e7445] text-white p-4 sm:p-5 shadow-lg flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <div class="text-[11px] font-bold uppercase tracking-wide text-amber-300">चयनित उपार्जन केंद्र (निरीक्षण मॉड्यूल)</div>
+          <div id="inspRoleBadgeText" class="text-[11px] font-bold uppercase tracking-wide text-amber-300">चयनित उपार्जन केंद्र (निरीक्षण मॉड्यूल)</div>
           <h2 id="inspCenterTitle" class="text-lg sm:text-xl font-extrabold mt-0.5">—</h2>
           <div id="inspCenterMeta" class="text-xs text-emerald-100 mt-0.5">—</div>
         </div>
@@ -263,6 +312,17 @@
           <button type="button" onclick="openChangePassModal()" class="px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 border border-white/30 text-white text-xs font-extrabold cursor-pointer">🔑 पासवर्ड बदलें</button>
           <button id="inspResetOnceBtn" type="button" onclick="openInspectorResetModal()" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold shadow cursor-pointer">🗑️ डेटा रीसेट (1 बार)</button>
         </div>
+      </div>
+
+      <!-- Anubhag Inspector: Samiti / Center Selector Bar -->
+      <div id="anubhagCenterSwitchBar" class="hidden rounded-2xl bg-blue-50 border-2 border-blue-400 p-3.5 sm:p-4 space-y-2 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <label for="anubhagCenterSelect" class="text-xs sm:text-sm font-extrabold text-blue-950">
+            🏢 अपने अनुभाग की समिति / उपार्जन केंद्र चुनें (जिसका निरीक्षण डेटा दर्ज करना है):
+          </label>
+          <span id="anubhagCenterCountBadge" class="px-2.5 py-0.5 rounded-full bg-blue-700 text-white text-[11px] font-extrabold">0 केंद्र</span>
+        </div>
+        <select id="anubhagCenterSelect" onchange="onAnubhagCenterChanged(this.value)" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-blue-500 bg-white text-xs sm:text-sm font-extrabold text-[#074226] focus:outline-none focus:ring-2 focus:ring-blue-200"></select>
       </div>
 
       <!-- Inspector Sub-tabs -->
@@ -528,7 +588,7 @@
       <!-- Inspector History Pane -->
       <div id="inspHistoryPane" class="hidden space-y-3">
         <div class="bg-white rounded-2xl shadow-sm border border-emerald-100 p-4 flex flex-wrap items-center justify-between gap-2">
-          <h3 class="text-sm sm:text-base font-extrabold text-[#074226]">📋 इस उपार्जन केंद्र की सबमिट की गई रिपोर्ट्स</h3>
+          <h3 id="inspHistoryHeading" class="text-sm sm:text-base font-extrabold text-[#074226]">📋 इस उपार्जन केंद्र की सबमिट की गई रिपोर्ट्स</h3>
           <button type="button" onclick="openExcelModal(getMyReports(), 'केंद्र_निरीक्षण_रिपोर्ट')" class="px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-[#0a5c36] text-[#0a5c36] text-xs font-extrabold cursor-pointer">
             📊 मेरी रिपोर्ट्स Excel
           </button>
@@ -685,7 +745,31 @@
       </div>
 
       <!-- Admin 113 Centers Master & Password Manager -->
-      <div id="admCentersPane" class="hidden">
+      <div id="admCentersPane" class="hidden space-y-4">
+        <!-- Anubhag Inspector (3 Sub-Divisions) Password Management -->
+        <div class="bg-white rounded-2xl shadow-sm border border-blue-200 p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-blue-100">
+            <div>
+              <h3 class="text-sm sm:text-base font-extrabold text-blue-950">🏢 अनुभाग निरीक्षक लॉगिन ID एवं पासवर्ड प्रबंधन (3 अनुभाग)</h3>
+              <p class="text-[11px] text-slate-600 font-semibold">एडमिन यहाँ से किसी भी अनुभाग निरीक्षक का पासवर्ड रिसेट / बदल सकते हैं (सभी मोबाइल में ऑटो-सिंक)</p>
+            </div>
+          </div>
+          <div class="overflow-x-auto rounded-xl border border-slate-200">
+            <table class="w-full text-xs text-left border-collapse">
+              <thead>
+                <tr class="bg-blue-700 text-white">
+                  <th class="p-2.5 whitespace-nowrap">अनुभाग</th>
+                  <th class="p-2.5 whitespace-nowrap">लॉगिन ID</th>
+                  <th class="p-2.5 whitespace-nowrap">केंद्र संख्या</th>
+                  <th class="p-2.5 whitespace-nowrap">निरीक्षित केंद्र</th>
+                  <th class="p-2.5 whitespace-nowrap">वर्तमान पासवर्ड / रिसेट</th>
+                </tr>
+              </thead>
+              <tbody id="anubhagMgrTbody" class="divide-y divide-slate-200"></tbody>
+            </table>
+          </div>
+        </div>
+
         <div class="bg-white rounded-2xl shadow-sm border border-emerald-100 p-4 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-emerald-50">
             <h3 class="text-sm sm:text-base font-extrabold text-[#074226]">🔒 स्थायी लॉक समस्त 113 उपार्जन केंद्र एवं पासवर्ड प्रबंधन</h3>
@@ -1200,6 +1284,15 @@
     /* Baked Cloud URL (automatically replaced when exporting with URL) */
     const DEFAULT_CLOUD_URL = "https://mungeli-dhan-113-d7695-default-rtdb.asia-southeast1.firebasedatabase.app";
 
+    const ANUBHAG_ACCOUNTS = Object.freeze([
+      Object.freeze({ id: "ANUBHAG_MUNGELI", anubhag: "मुंगेली", label: "मुंगेली अनुभाग", count: 43 }),
+      Object.freeze({ id: "ANUBHAG_LORMI", anubhag: "लोरमी", label: "लोरमी अनुभाग", count: 38 }),
+      Object.freeze({ id: "ANUBHAG_PATHARIYA", anubhag: "पथरिया", label: "पथरिया अनुभाग", count: 32 })
+    ]);
+    const ANUBHAG_BY_ID = Object.freeze(
+      ANUBHAG_ACCOUNTS.reduce((acc, a) => { acc[a.id] = a; return acc; }, {})
+    );
+
     const TEHSIL_COORDS = Object.freeze({
       "मुंगेली": [22.0672, 81.6881],
       "जरहागाँव": [22.0785, 81.8250],
@@ -1632,25 +1725,54 @@
         renderAdminDashboard();
         renderCentersManager();
         renderAdminLiveGps();
-      } else if (state.user?.role === "inspector") {
+      } else if (state.user?.role === "inspector" || state.user?.role === "anubhag") {
         renderInspectorHistory();
         updateInspectorResetBtnState();
       }
     }
 
     function switchLoginTab(tab) {
-      const isInsp = tab === "inspector";
-      const btnInsp = document.getElementById("tabBtnInspector");
-      const btnAdm = document.getElementById("tabBtnAdmin");
-      btnInsp.className = isInsp
-        ? "py-2.5 px-2 rounded-xl text-xs sm:text-sm font-extrabold transition-all bg-[#0a5c36] text-white shadow cursor-pointer"
-        : "py-2.5 px-2 rounded-xl text-xs sm:text-sm font-extrabold transition-all text-[#074226] hover:bg-emerald-100 cursor-pointer";
-      btnAdm.className = !isInsp
-        ? "py-2.5 px-2 rounded-xl text-xs sm:text-sm font-extrabold transition-all bg-[#d97706] text-white shadow cursor-pointer"
-        : "py-2.5 px-2 rounded-xl text-xs sm:text-sm font-extrabold transition-all text-[#074226] hover:bg-emerald-100 cursor-pointer";
+      const idleCls = "py-2.5 px-1.5 rounded-xl text-[11px] sm:text-xs font-extrabold transition-all text-[#074226] hover:bg-emerald-100 cursor-pointer";
+      document.getElementById("tabBtnInspector").className = tab === "inspector"
+        ? "py-2.5 px-1.5 rounded-xl text-[11px] sm:text-xs font-extrabold transition-all bg-[#0a5c36] text-white shadow cursor-pointer" : idleCls;
+      document.getElementById("tabBtnAnubhag").className = tab === "anubhag"
+        ? "py-2.5 px-1.5 rounded-xl text-[11px] sm:text-xs font-extrabold transition-all bg-blue-700 text-white shadow cursor-pointer" : idleCls;
+      document.getElementById("tabBtnAdmin").className = tab === "admin"
+        ? "py-2.5 px-1.5 rounded-xl text-[11px] sm:text-xs font-extrabold transition-all bg-[#d97706] text-white shadow cursor-pointer" : idleCls;
 
-      document.getElementById("inspectorLoginPane").classList.toggle("hidden", !isInsp);
-      document.getElementById("adminLoginPane").classList.toggle("hidden", isInsp);
+      document.getElementById("inspectorLoginPane").classList.toggle("hidden", tab !== "inspector");
+      document.getElementById("anubhagLoginPane").classList.toggle("hidden", tab !== "anubhag");
+      document.getElementById("adminLoginPane").classList.toggle("hidden", tab !== "admin");
+    }
+
+    function onAnubhagLoginSelectChange() {
+      const val = document.getElementById("anubhagSelectLogin")?.value || "ANUBHAG_MUNGELI";
+      const inp = document.getElementById("anubhagIdInput");
+      if (inp) inp.value = val;
+    }
+
+    function loginAnubhag() {
+      const aid = (document.getElementById("anubhagSelectLogin")?.value || "").trim();
+      const pass = (document.getElementById("anubhagPassInput")?.value || "").trim();
+      const acc = ANUBHAG_BY_ID[aid];
+      if (!acc) {
+        showToast("❌ कृपया सही अनुभाग चुनें", true);
+        return;
+      }
+      if (pass !== getCenterPassword(aid)) {
+        showToast("❌ अनुभाग निरीक्षक पासवर्ड गलत है! (डिफ़ॉल्ट: 123456)", true);
+        return;
+      }
+      const centersInAnubhag = PERMANENT_113_CENTERS.filter((c) => c.anubhag === acc.anubhag);
+      state.user = {
+        role: "anubhag",
+        loginId: acc.id,
+        anubhag: acc.anubhag,
+        centerId: centersInAnubhag[0].id
+      };
+      safeSetLS(LS_SESSION, JSON.stringify(state.user));
+      openAppForUser();
+      showToast(`✅ स्वागत है! ${acc.label} (${centersInAnubhag.length} केंद्र)`);
     }
 
     function togglePass(id) {
@@ -1708,7 +1830,7 @@
     function openAppForUser() {
       document.getElementById("loginView").classList.add("hidden");
       document.getElementById("topLogoutBtn").classList.remove("hidden");
-      if (state.user.role === "inspector") {
+      if (state.user.role === "inspector" || state.user.role === "anubhag") {
         document.getElementById("inspectorView").classList.remove("hidden");
         document.getElementById("adminView").classList.add("hidden");
         initInspectorView();
@@ -1747,6 +1869,37 @@
     }
 
     function initInspectorView() {
+      const isAnubhag = state.user.role === "anubhag";
+      const switchBar = document.getElementById("anubhagCenterSwitchBar");
+      const roleBadge = document.getElementById("inspRoleBadgeText");
+      const histHead = document.getElementById("inspHistoryHeading");
+      const resetBtn = document.getElementById("inspResetOnceBtn");
+
+      if (isAnubhag) {
+        const list = PERMANENT_113_CENTERS.filter((x) => x.anubhag === state.user.anubhag);
+        if (!CENTER_BY_ID[state.user.centerId] || CENTER_BY_ID[state.user.centerId].anubhag !== state.user.anubhag) {
+          state.user.centerId = list[0].id;
+        }
+        if (switchBar) switchBar.classList.remove("hidden");
+        const cntBadge = document.getElementById("anubhagCenterCountBadge");
+        if (cntBadge) cntBadge.textContent = `${state.user.anubhag} • ${list.length} केंद्र`;
+        const sel = document.getElementById("anubhagCenterSelect");
+        if (sel) {
+          sel.innerHTML = list.map((x, i) =>
+            `<option value="${x.id}">${i + 1}. ${escapeHtml(x.kendra)} — समिति: ${escapeHtml(x.samitiFull)} • तहसील: ${escapeHtml(x.tehsil)} (${x.id})</option>`
+          ).join("");
+          sel.value = state.user.centerId;
+        }
+        if (roleBadge) roleBadge.textContent = `🏢 अनुभाग निरीक्षक मॉड्यूल (${state.user.anubhag} अनुभाग • ID: ${state.user.loginId})`;
+        if (histHead) histHead.textContent = `📋 ${state.user.anubhag} अनुभाग की सबमिट की गई समस्त रिपोर्ट्स`;
+        if (resetBtn) resetBtn.classList.add("hidden");
+      } else {
+        if (switchBar) switchBar.classList.add("hidden");
+        if (roleBadge) roleBadge.textContent = "चयनित उपार्जन केंद्र (निरीक्षण मॉड्यूल)";
+        if (histHead) histHead.textContent = "📋 इस उपार्जन केंद्र की सबमिट की गई रिपोर्ट्स";
+        if (resetBtn) resetBtn.classList.remove("hidden");
+      }
+
       const c = CENTER_BY_ID[state.user.centerId];
       document.getElementById("inspCenterTitle").textContent = `${c.kendra} (${c.id})`;
       document.getElementById("inspCenterMeta").textContent = `समिति: ${c.samitiFull} • अनुभाग: ${c.anubhag} • तहसील: ${c.tehsil}`;
@@ -1759,6 +1912,18 @@
       updateInspectorResetBtnState();
       renderInspectorHistory();
       setTimeout(() => initMapForCenter(c), 250);
+    }
+
+    function onAnubhagCenterChanged(newCenterId) {
+      if (!state.user || state.user.role !== "anubhag") return;
+      const c = CENTER_BY_ID[newCenterId];
+      if (!c || c.anubhag !== state.user.anubhag) return;
+      state.user.centerId = c.id;
+      safeSetLS(LS_SESSION, JSON.stringify(state.user));
+      document.getElementById("inspCenterTitle").textContent = `${c.kendra} (${c.id})`;
+      document.getElementById("inspCenterMeta").textContent = `समिति: ${c.samitiFull} • अनुभाग: ${c.anubhag} • तहसील: ${c.tehsil}`;
+      if (state.leafletMap) initMapForCenter(c);
+      showToast(`✅ केंद्र चयनित: ${c.kendra} (${c.id})`);
     }
 
     function switchInspTab(tab) {
@@ -1886,7 +2051,7 @@
     }
 
     function broadcastInspectorLiveLocation(lat, lng, accuracy = 0, forcePush = false) {
-      if (!state.user || state.user.role !== "inspector") return;
+      if (!state.user || (state.user.role !== "inspector" && state.user.role !== "anubhag")) return;
       const now = Date.now();
       if (!forcePush && now - state.lastLivePushTs < 8000) return;
       state.lastLivePushTs = now;
@@ -1997,7 +2162,7 @@
         navigator.geolocation.clearWatch(state.routeWatchId);
       }
       state.routeWatchId = null;
-      if (wasActive && state.user?.role === "inspector") {
+      if (wasActive && (state.user?.role === "inspector" || state.user?.role === "anubhag")) {
         const lat = parseFloat(document.getElementById("fLat")?.value);
         const lng = parseFloat(document.getElementById("fLng")?.value);
         if (!isNaN(lat) && !isNaN(lng)) {
@@ -2260,6 +2425,7 @@
         tehsil: c.tehsil,
         officerName,
         officerDesig: (document.getElementById("fOfficerDesig").value || "").trim(),
+        submittedByRole: state.user?.role === "anubhag" ? `अनुभाग निरीक्षक (${state.user.anubhag})` : "केंद्र निरीक्षक",
         officerMobile: (document.getElementById("fOfficerMobile").value || "").trim(),
         lat: document.getElementById("fLat").value || "",
         lng: document.getElementById("fLng").value || "",
@@ -2306,8 +2472,14 @@
     }
 
     function getMyReports() {
-      if (!state.user || state.user.role !== "inspector") return [];
-      return state.reports.filter((r) => r.centerId === state.user.centerId);
+      if (!state.user) return [];
+      if (state.user.role === "anubhag") {
+        return state.reports.filter((r) => r.anubhag === state.user.anubhag);
+      }
+      if (state.user.role === "inspector") {
+        return state.reports.filter((r) => r.centerId === state.user.centerId);
+      }
+      return [];
     }
 
     function renderInspectorHistory() {
@@ -2330,8 +2502,8 @@
     function saveInspectorNewPass() {
       const oldP = (document.getElementById("oldPassIn").value || "").trim();
       const newP = (document.getElementById("newPassIn").value || "").trim();
-      const cid = state.user.centerId;
-      if (oldP !== getCenterPassword(cid)) {
+      const keyId = state.user.role === "anubhag" ? state.user.loginId : state.user.centerId;
+      if (oldP !== getCenterPassword(keyId)) {
         showToast("❌ वर्तमान पासवर्ड गलत है", true);
         return;
       }
@@ -2339,7 +2511,7 @@
         showToast("❌ नया पासवर्ड कम से कम 4 अक्षर का रखें", true);
         return;
       }
-      state.passwords[cid] = newP;
+      state.passwords[keyId] = newP;
       saveLocalData(true);
       pushPasswordsToCloud();
       closeModal("passModal");
@@ -2951,6 +3123,27 @@
         return true;
       });
 
+      const anTbody = document.getElementById("anubhagMgrTbody");
+      if (anTbody) {
+        anTbody.innerHTML = ANUBHAG_ACCOUNTS.map((a) => {
+          const anCenters = PERMANENT_113_CENTERS.filter((x) => x.anubhag === a.anubhag);
+          const doneCnt = anCenters.filter((x) => inspectedSet.has(x.id)).length;
+          const pw = getCenterPassword(a.id);
+          return `
+            <tr class="hover:bg-blue-50/50">
+              <td class="p-2.5 font-extrabold text-blue-950">🏢 ${escapeHtml(a.label)}</td>
+              <td class="p-2.5 font-extrabold text-[#074226]"><code>${a.id}</code></td>
+              <td class="p-2.5 font-bold">${anCenters.length} केंद्र</td>
+              <td class="p-2.5 font-bold text-emerald-800">${doneCnt} / ${anCenters.length} निरीक्षित</td>
+              <td class="p-2.5 whitespace-nowrap">
+                <code class="px-2 py-0.5 rounded bg-slate-100 text-slate-800 font-bold mr-1.5">${escapeHtml(pw)}</code>
+                <button type="button" onclick="openResetPassModal('${a.id}')" class="px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 border border-blue-600 text-blue-800 font-extrabold cursor-pointer">🔑 पासवर्ड रिसेट / बदलें</button>
+              </td>
+            </tr>
+          `;
+        }).join("");
+      }
+
       const tbody = document.getElementById("centersMgrTbody");
       tbody.innerHTML = list.map((c) => {
         const done = inspectedSet.has(c.id);
@@ -2982,6 +3175,10 @@
       if (targetId === "ADMIN") {
         lbl.textContent = "🏛️ जिला एडमिन (ADMIN) का पासवर्ड बदलें";
         inp.value = state.passwords["ADMIN"] || "admin123";
+      } else if (ANUBHAG_BY_ID[targetId]) {
+        const a = ANUBHAG_BY_ID[targetId];
+        lbl.textContent = `🏢 अनुभाग निरीक्षक: ${a.label} (ID: ${a.id})`;
+        inp.value = getCenterPassword(targetId);
       } else {
         const c = CENTER_BY_ID[targetId];
         lbl.textContent = `🔒 उपार्जन केंद्र: ${c.kendra} (${c.id}) — समिति: ${c.samiti}`;
@@ -3004,7 +3201,7 @@
       pushPasswordsToCloud();
       closeModal("adminResetPassModal");
       renderCentersManager();
-      const name = targetId === "ADMIN" ? "जिला एडमिन" : (CENTER_BY_ID[targetId]?.kendra || targetId);
+      const name = targetId === "ADMIN" ? "जिला एडमिन" : (ANUBHAG_BY_ID[targetId]?.label || CENTER_BY_ID[targetId]?.kendra || targetId);
       showToast(`✅ ${name} का नया पासवर्ड '${val}' सेट व सिंक किया गया`);
     }
 
@@ -3734,7 +3931,7 @@
         if (el) el.classList.remove("hidden");
       });
       [
-        "inspectorView", "adminView", "adminLoginPane", "topLogoutBtn", "toastBox",
+        "inspectorView", "adminView", "adminLoginPane", "anubhagLoginPane", "anubhagCenterSwitchBar", "topLogoutBtn", "toastBox",
         "selectedCenterBanner", "smartSearchResults", "searchClearBtn", "pwaInstalledBadge",
         "pwaNativeWrap", "detailModal", "excelModal", "pdfModal", "whatsappModal",
         "cloudModal", "passModal", "adminResetPassModal", "deleteConfirmModal", "pwaModal",
@@ -3744,7 +3941,7 @@
         if (el) el.classList.add("hidden");
       });
 
-      ["gpsMap", "adminLiveMap", "adminLiveOfficersList", "inspReportsList", "adminReportsList", "centersMgrTbody", "photoPreviewGrid", "checklistContainer", "detailModalBody", "pdfPrintArea", "excelPreviewTable"].forEach((id) => {
+      ["gpsMap", "adminLiveMap", "adminLiveOfficersList", "inspReportsList", "adminReportsList", "anubhagMgrTbody", "centersMgrTbody", "photoPreviewGrid", "checklistContainer", "detailModalBody", "pdfPrintArea", "excelPreviewTable"].forEach((id) => {
         const el = clone.querySelector("#" + id);
         if (el) el.innerHTML = "";
       });
@@ -3787,7 +3984,7 @@
       }, null, 2);
 
       const swJs = [
-        "const CACHE_NAME = 'mungeli-dhan-113-pwa-v31';",
+        "const CACHE_NAME = 'mungeli-dhan-113-pwa-v32';",
         "const CORE_ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];",
         "self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE_NAME).then((c) => c.addAll(CORE_ASSETS)).then(() => self.skipWaiting())); });",
         "self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))).then(() => self.clients.claim())); });",
@@ -3974,7 +4171,7 @@
 
       try {
         const saved = JSON.parse(safeGetLS(LS_SESSION, "null"));
-        if (saved && (saved.role === "admin" || (saved.role === "inspector" && CENTER_BY_ID[saved.centerId]))) {
+        if (saved && (saved.role === "admin" || (saved.role === "inspector" && CENTER_BY_ID[saved.centerId]) || (saved.role === "anubhag" && ANUBHAG_BY_ID[saved.loginId] && CENTER_BY_ID[saved.centerId]))) {
           state.user = saved;
           openAppForUser();
         }
